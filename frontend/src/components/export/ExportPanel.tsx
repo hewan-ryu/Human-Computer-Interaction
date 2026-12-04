@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isImageBlock, type BackendArticle } from '../../api/types';
 import { buildArticleExport, checkImages, copyText, extensionMessage } from '../../lib/naverExport';
 import { t } from '../../i18n';
+import { Icon } from '../Icon';
 import styles from '../../pages/done/Done.module.css';
 
 type Props = { article: BackendArticle; disabled: boolean };
@@ -9,10 +10,13 @@ export function ExportPanel({ article, disabled }: Props) {
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [fallback, setFallback] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [guideMissing, setGuideMissing] = useState(false);
   const guideDialog = useRef<HTMLDialogElement>(null);
   const alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; clearTimeout(copyTimer.current); }; }, []);
   const bodyText = article.blocks.filter(block => !isImageBlock(block) && block.text.trim()).map(block => block.text).join('\n\n');
   const usable = !disabled && !busy;
   function error(e: unknown) {
@@ -49,16 +53,25 @@ export function ExportPanel({ article, disabled }: Props) {
     finally { if (alive.current) setBusy(false); }
   }
   async function copyBody() {
-    const copied = await copyText(bodyText);
+    clearTimeout(copyTimer.current);
+    setCopied(false);
+    setCopying(true);
+    const success = await copyText(bodyText);
     if (!alive.current) return;
-    setFallback(copied ? '' : bodyText);
-    setStatus(copied ? t('본문을 복사했어요. 문단과 줄바꿈을 유지한 텍스트만 복사돼요.') : t('복사하지 못했어요. 아래 내용을 선택해 직접 복사해주세요.'));
+    setCopying(false);
+    setCopied(success);
+    if (success) copyTimer.current = setTimeout(() => setCopied(false), 2000);
+    setFallback(success ? '' : bodyText);
+    setStatus(success ? t('본문을 복사했어요. 문단과 줄바꿈을 유지한 텍스트만 복사돼요.') : t('복사하지 못했어요. 아래 내용을 선택해 직접 복사해주세요.'));
   }
   const guideUrl = `${import.meta.env.BASE_URL}images/naver-extension-guide.png`;
   return <section className={styles.panel} aria-label={t('내보내기 및 복사')}>
     <div className={styles.exportActions}>
       <button type="button" className={styles.copy} onClick={autoExport} disabled={!usable || !article.blocks.length}>{t('블로그로 내보내기')}</button>
-      <button type="button" className={styles.ghost} onClick={() => void copyBody()} disabled={!usable || !bodyText}>{t('본문 복사')}</button>
+      <button type="button" className={`${styles.ghost} ${copied ? styles.copySuccess : ''}`} onClick={() => void copyBody()} disabled={!usable || !bodyText || copying}>
+        {copied && <Icon name="check" size={16} />}
+        {copied ? t('복사했어요') : t('본문 복사')}
+      </button>
     </div>
     <div className={styles.extensionTools}>
       <a className={styles.downloadButton} href={`${import.meta.env.BASE_URL}downloads/naver-export.zip`} download="naver-export.zip">{t('확장 프로그램 다운로드')}</a>

@@ -55,6 +55,7 @@
 }
 .ghost:hover:not(:disabled) { background: var(--disabled); }
 .ghost:disabled { opacity: 0.4; }
+.ghost.copySuccess { gap: 6px; background: var(--green-faint); color: var(--green-ink); }
 .exportInput {
   display: block; width: 100%; margin: 6px 0; padding: 10px 14px; border: 1px solid var(--line-input); border-radius: 12px; background: var(--bg); font-size: 13px;
 }
