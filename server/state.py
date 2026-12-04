@@ -90,6 +90,8 @@ class CoverPick(BaseModel):
     reason: str = ""
     alternatives: List[str] = Field(default_factory=list)
     chosen_by: Literal["bloex", "user"] = "bloex"
+    recommended_id: str = ""                 # Bloex가 추천한 사진 (사용자가 바꿔도 남는다. 예전 데이터는 빈 값)
+    recommended_reason: str = ""             # 그 사진을 추천한 이유
     text_hash: str = ""                      # 추천할 때의 글 (바뀌면 다시 추천)
     placed: List[str] = Field(default_factory=list)  # 추천할 때 글에 있던 사진 id (바뀌면 다시 추천)
 
@@ -200,5 +202,5 @@ class SessionState(BaseModel):
             "progress": self.metrics.progress if self.metrics else 0.0,
             "suggest_topic": self.suggest_topic(),
             "photo_questions": [q.model_dump() for q in self.photo_questions],
-            "cover": self.cover.model_dump(include={"photo_id", "reason", "alternatives", "chosen_by"}) if self.cover else None,
+            "cover": self.cover.model_dump(include={"photo_id", "reason", "alternatives", "chosen_by", "recommended_id"}) if self.cover else None,
         }

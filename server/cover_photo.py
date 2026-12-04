@@ -106,7 +106,17 @@ def recommend(photos: list[dict], article: Article, complete_json: Optional[Call
         pick = (ranked[0]["id"], rule_reason(ranked[0], article))
     alts = [p["id"] for p in ranked if p["id"] != pick[0]][:MAX_ALTERNATIVES]
     return CoverPick(photo_id=pick[0], reason=pick[1], alternatives=alts, chosen_by="bloex",
+                     recommended_id=pick[0], recommended_reason=pick[1],
                      text_hash=article.text_hash(), placed=article.placed_image_ids())
+
+
+def recommended(cover: Optional[CoverPick]) -> tuple[str, str]:
+    """Bloex가 추천한 사진 id와 이유. recommended_id가 없던 예전 추천은 Bloex가 고른 사진 자체."""
+    if cover is None:
+        return "", ""
+    if cover.recommended_id:
+        return cover.recommended_id, cover.recommended_reason
+    return (cover.photo_id, cover.reason) if cover.chosen_by == "bloex" else ("", "")
 
 
 def still_valid(cover: Optional[CoverPick], article: Article) -> bool:

@@ -130,6 +130,58 @@ def test_other_users_cannot_see_photos():
     assert client.put(f"/api/photos/{pid}", json={"status": "excluded"}, headers=auth(other)).status_code == 404
 
 
+def test_delete_session_removes_post_and_photos():
+    from server import storage
+    token, sid = _session()
+    pid = client.post(f"/api/sessions/{sid}/photos", files=[("files", ("a.jpg", jpeg(), "image/jpeg"))],
+                      headers=auth(token)).json()["added"][0]["id"]
+    other = enter(client).json()["token"]
+    assert client.delete(f"/api/sessions/{sid}", headers=auth(other)).status_code == 404   # 남의 글은 못 지운다
+
+    files = list(storage.PHOTO_DIR.glob(f"*/{sid}/{pid}_*.jpg"))
+    assert files
+    assert client.delete(f"/api/sessions/{sid}", headers=auth(token)).json() == {"ok": True}
+    assert client.get(f"/api/sessions/{sid}", headers=auth(token)).status_code == 404
+    assert client.get(f"/api/photos/{pid}/thumb", headers=auth(token)).status_code == 404
+    assert not any(f.exists() for f in files)
+    assert all(s["id"] != sid for s in client.get("/api/sessions", headers=auth(token)).json()["sessions"])
+    assert client.delete(f"/api/sessions/{sid}", headers=auth(token)).status_code == 404
+
+
+def _two_photo_post():
+    token, sid = _session()
+    files = [("files", ("a.jpg", jpeg(), "image/jpeg")), ("files", ("b.jpg", jpeg(), "image/jpeg"))]
+    ids = [p["id"] for p in client.post(f"/api/sessions/{sid}/photos", files=files, headers=auth(token)).json()["added"]]
+    client.put(f"/api/sessions/{sid}/article", headers=auth(token), json={
+        "title": "제목", "blocks": [{"id": "", "text": "문단"}, {"id": "", "kind": "image", "image_ids": ids, "locked": True}]})
+    return token, sid, ids
+
+
+def test_cover_remembers_bloex_pick_after_user_switches():
+    token, sid, ids = _two_photo_post()
+    cover = client.post(f"/api/sessions/{sid}/cover", headers=auth(token)).json()["state"]["cover"]
+    rec, other = cover["photo_id"], next(i for i in ids if i != cover["photo_id"])
+    assert cover["chosen_by"] == "bloex" and cover["recommended_id"] == rec and cover["reason"]
+
+    c = client.put(f"/api/sessions/{sid}/cover", json={"photo_id": other}, headers=auth(token)).json()["state"]["cover"]
+    assert c["chosen_by"] == "user" and c["recommended_id"] == rec
+    back = client.put(f"/api/sessions/{sid}/cover", json={"photo_id": rec}, headers=auth(token)).json()["state"]["cover"]
+    assert back["photo_id"] == back["recommended_id"] == rec and back["reason"] == cover["reason"]   # 추천 이유도 돌아온다
+
+
+def test_cover_backfills_recommendation_for_old_user_pick():
+    from server import storage
+    from server.state import CoverPick, SessionState
+    token, sid, ids = _two_photo_post()
+    uid = client.get("/api/me", headers=auth(token)).json()["user"]["id"]
+    state = SessionState.model_validate_json(storage.load_session(uid, sid))
+    state.cover = CoverPick(photo_id=ids[1], chosen_by="user")                 # 추천을 기억하기 전 데이터
+    storage.save_session(uid, sid, state.model_dump_json())
+    cover = client.post(f"/api/sessions/{sid}/cover", headers=auth(token)).json()["state"]["cover"]
+    assert cover["photo_id"] == ids[1] and cover["chosen_by"] == "user"       # 고른 사진은 그대로
+    assert cover["recommended_id"] in ids
+
+
 def test_exclude_and_restore_photo():
     token, sid = _session()
     pid = client.post(f"/api/sessions/{sid}/photos", files=[("files", ("a.jpg", jpeg(), "image/jpeg"))],
