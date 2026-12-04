@@ -1,13 +1,13 @@
 /* 내 글: 연한 세이지 판(--panel) 안에 흰 둥근 줄 */
 .column { gap: 24px; }
-.newLink { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.newLink { display: inline-flex; align-items: center; gap: 4px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
 .newLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.panel { display: flex; flex-direction: column; gap: 22px; padding: 18px 16px 16px; border-radius: 20px; background: var(--panel); }
+.panel { display: flex; flex-direction: column; gap: 22px; padding: 18px 16px 16px; border-radius: 20px; background: var(--green-faint); }
 .section { display: flex; flex-direction: column; gap: 10px; }
-.sectionTitle { margin: 0; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
-.none { margin: 0; padding: 18px 20px; border-radius: 14px; background: var(--bg); font-size: 14px; color: var(--muted); }
-.meta { flex-shrink: 0; font-size: 12px; color: var(--muted); }
+.sectionTitle { margin: 0; padding: 0 4px; font-size: 17px; font-weight: 700; color: var(--ink-2); }
+.none { margin: 0; padding: 18px 20px; border-radius: 14px; background: var(--bg); font-size: 14.5px; color: var(--muted); }
+.meta { flex-shrink: 0; font-size: 14.5px; color: var(--muted); }
 
 /* 쓰다 만 글 */
 .draftList { display: flex; flex-direction: column; gap: 8px; }
@@ -17,19 +17,22 @@
 }
 .draftRow:hover { border-color: var(--green-focus); box-shadow: var(--ring); }
 .draftTitle { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.go { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+.go { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 14.5px; font-weight: 700; }
 .draftRow:hover .go svg { transform: translateX(3px); }
 .go svg { transition: transform 0.15s; }
 
 /* 완성한 글: 흰 판 하나, 줄 사이 구분선 */
-.doneList { display: flex; flex-direction: column; border-radius: 14px; background: var(--bg); overflow: hidden; }
+.doneList { display: flex; flex-direction: column; border-radius: 14px; background: var(--bg); }
+/* 목록에 overflow: hidden을 두면 ⋯ 메뉴가 잘린다: 둥근 모서리는 첫 줄 · 끝 줄에 준다 */
+.doneList > :first-child { border-radius: 14px 14px 0 0; }
+.doneList > :last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
 .doneRow { position: relative; display: flex; align-items: center; gap: 24px; padding: 20px 20px 20px 22px; transition: background 0.15s; }
 .doneRow + .doneRow { border-top: 1px solid var(--line); }
 .doneRow:hover { background: var(--hover); }
 .doneText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; color: var(--ink); }
 .doneTitle { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .excerpt {
-  font-size: 13px; line-height: 1.75; color: var(--ink-2);
+  font-size: 14.5px; line-height: 1.75; color: var(--ink-2);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .thumb {
@@ -43,17 +46,32 @@
 .tone2 { background: #f1d9cf; }
 .tone3 { background: #dcd8e6; }
 
-.copy {
-  position: absolute; right: 128px; bottom: 16px; border: 0; background: var(--bg); padding: 4px 10px; border-radius: 999px;
-  font-size: 12px; font-weight: 600; color: var(--ink-2); box-shadow: 0 0 0 1px var(--line); opacity: 0; transition: opacity 0.15s;
+/* ⋯ 메뉴 (블로그용 복사 · 삭제). 줄에 올렸을 때 또렷해진다 */
+.menuWrap { position: absolute; right: 124px; top: 12px; display: flex; align-items: center; gap: 6px; }
+.more {
+  display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); opacity: 0.55; transition: opacity 0.15s, background 0.15s, color 0.15s;
 }
-.doneRow:hover .copy, .copy:focus-visible { opacity: 1; }
-.copy:hover { color: var(--ink); }
-@media (hover: none) { .copy { opacity: 1; } }
+.doneRow:hover .more, .more:focus-visible, .menuOpen .more { opacity: 1; color: var(--ink); }
+.more:hover, .menuOpen .more { background: var(--fill); }
+.copied { font-size: 14.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.copied:empty { display: none; }
+.menu {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 10; min-width: 140px; padding: 6px;
+  display: flex; flex-direction: column; border-radius: 12px; background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(40, 44, 30, 0.12);
+}
+.menuItem {
+  width: 100%; border: 0; background: none; padding: 9px 12px; border-radius: 8px; text-align: left;
+  font-size: 14.5px; font-weight: 600; color: var(--ink); white-space: nowrap;
+}
+.menuItem:hover, .menuItem:focus-visible { background: var(--hover); outline: none; }
+.menuDanger { color: var(--danger); }
+@media (hover: none) { .more { opacity: 1; } }
 
 /* 글이 하나도 없을 때 */
 .first { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px 22px; border-radius: 14px; background: var(--bg); }
-.first p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.first p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
 .firstBtns { display: flex; gap: 8px; }
 .ghostLine { display: block; width: 40%; height: 11px; border-radius: 6px; background: var(--fill); }
 .ghostLineLong { composes: ghostLine; width: 85%; height: 8px; }
@@ -63,5 +81,5 @@
   .panel { padding: 14px 10px 10px; }
   .doneRow { gap: 14px; padding: 16px; }
   .thumb { width: 72px; height: 56px; }
-  .copy { position: static; }
+  .menuWrap { right: 96px; top: 8px; }
 }

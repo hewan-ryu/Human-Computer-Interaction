@@ -1,8 +1,11 @@
+/* 페이지 폭은 다른 페이지와 같은 ui.columnFull (내용 1200px) */
+.column { gap: 20px; }
+
 /* 메모지 보드: 테이프 붙인 메모지 3열. 색은 global.css의 --note, --note-alt, --tape */
 .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; padding-top: 18px; }
 
 .note {
-  position: relative; display: flex; flex-direction: column; gap: 14px; min-height: 140px; padding: 26px 22px 18px;
+  position: relative; display: flex; flex-direction: column; gap: 14px; min-height: 190px; padding: 26px 22px 18px;
   background: var(--note); box-shadow: 0 6px 16px rgba(60, 64, 40, 0.08), 0 1px 2px rgba(60, 64, 40, 0.06);
   transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -22,14 +25,14 @@
 .tape2 { transform: rotate(4deg); left: 16px; }
 
 .noteHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.date { font-size: 12px; color: var(--muted); }
-.editBtn { border: 0; background: none; padding: 2px 4px; border-radius: 6px; font-size: 12px; color: var(--muted); }
+.date { font-size: 14.5px; color: var(--ink); }
+.editBtn { border: 0; background: none; padding: 2px 4px; border-radius: 6px; font-size: 14.5px; color: var(--muted); }
 .editBtn:hover { color: var(--ink); background: rgba(0, 0, 0, 0.04); }
 .text { flex: 1; margin: 0; font-size: 15px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
 .noteFoot { display: flex; align-items: center; min-height: 22px; }
-.toPost { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.toPost { display: inline-flex; align-items: center; gap: 4px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
 .toPost:hover { text-decoration: underline; text-underline-offset: 3px; }
-.used { font-size: 13px; color: var(--muted); }
+.used { font-size: 14.5px; color: var(--muted); }
 a.used:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* 수정 중 */
@@ -40,19 +43,32 @@ a.used:hover { color: var(--ink); text-decoration: underline; text-underline-off
 }
 .editArea:focus { outline: none; border-color: var(--green-focus); box-shadow: var(--ring); }
 .editBtns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.askDelete { font-size: 13px; color: var(--danger); }
+.askDelete { font-size: 14.5px; color: var(--danger); }
 .spacer { flex: 1; }
 
 /* 메모가 없을 때 미리보기: 흐린 빈 메모지 */
 .preview { display: flex; flex-direction: column; gap: 6px; }
-.previewText { margin: 0; font-size: 14px; color: var(--muted); }
+.previewText { margin: 0; font-size: 14.5px; color: var(--muted); }
 .ghost { opacity: 0.75; pointer-events: none; }
 .ghostDate { display: block; width: 36px; height: 8px; border-radius: 4px; background: rgba(60, 64, 40, 0.1); }
 .ghostLine { display: block; width: 80%; height: 10px; border-radius: 5px; background: rgba(60, 64, 40, 0.1); }
 .ghostLineShort { composes: ghostLine; width: 55%; }
 .ghostFoot { display: block; width: 42%; height: 9px; margin-top: 18px; border-radius: 5px; background: rgba(60, 64, 40, 0.14); }
 
-@media (max-width: 1000px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 마지막 줄을 채우는 빈 메모지: 흰 바탕 + 가는 테두리, 가운데 (+)와 한 줄 안내 */
+.emptyNote {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 190px; padding: 18px;
+  border: 1px solid var(--line); border-radius: 2px; background: var(--bg); font: inherit; font-size: 14.5px; color: var(--muted);
+  transition: border-color 0.15s, color 0.15s;
+}
+.emptyNote:hover, .emptyNote:focus-visible { border-color: var(--sage); color: var(--ink-2); }
+.emptyNoteFaint { opacity: 0.6; }
+.emptyPlus { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 50%; }
+
+@media (max-width: 1000px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .emptyNote { display: none; } /* 3칸에 맞춘 빈 칸이라 2칸 · 1칸일 때는 숨긴다 */
+}
 @media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
 
 /* 방금 저장한 메모: 초록빛으로 시작해 제 색으로 돌아온다 */

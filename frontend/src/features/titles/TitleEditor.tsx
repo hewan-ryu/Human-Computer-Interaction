@@ -10,7 +10,6 @@ export function TitleEditor({ id, article, onSaved }: { id: string; article: Bac
   const [options, setOptions] = useState<TitleOption[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState(article.title);
-  const [confirmed, setConfirmed] = useState(article.title);
   const [bodyKey, setBodyKey] = useState('');
   const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,7 +23,7 @@ export function TitleEditor({ id, article, onSaved }: { id: string; article: Bac
     const run = ++epoch.current;
     let timer: ReturnType<typeof setTimeout>;
     let polls = 0;
-    setDraft(article.title); setConfirmed(article.title); setSelected(null); setOptions([]);
+    setDraft(article.title); setSelected(null); setOptions([]);
     setBodyKey(''); setAvailable(false); setError(''); setBusy(false); setSaving(false); guard.current = false; saveGuard.current = false;
     const load = async () => {
       try {
@@ -60,14 +59,15 @@ export function TitleEditor({ id, article, onSaved }: { id: string; article: Bac
     const run = epoch.current; const submitted = draft.trim(); setSaving(true); setError('');
     try {
       const result = await confirmTitle(id, submitted, bodyKey);
-      if (run === epoch.current) { setConfirmed(result.state.article.title); onSaved(result.state); }
+      if (run === epoch.current) onSaved(result.state);
     } catch (e) { if (run === epoch.current) setError(e instanceof Error ? e.message : t('제목을 저장하지 못했어요.')); }
     finally { if (run === epoch.current) { setSaving(false); saveGuard.current = false; } }
   };
-  return <section className={styles.panel} aria-label={t('제목 추천 및 편집')}>
+  return <section className={styles.panel} aria-labelledby={`title-head-${id}`}>
     <div className={styles.heading}>
-      <p className={styles.hint}>{t('마음에 드는 제목을 고르거나 직접 다듬어보세요.')}</p>
-      <button type="button" className={`${ui.btnLine} ${styles.refresh}`} disabled={busy || !available} onClick={() => void refresh()}><Icon name="sync" size={14} />{t('제목 다시 추천')}</button>
+      <h3 id={`title-head-${id}`} className={styles.headTitle}>{t('제목 추천')}</h3>
+      <button type="button" className={`${styles.refresh} ${busy ? styles.spinning : ''}`} disabled={busy || !available}
+        aria-label={t('제목 다시 추천')} title={t('제목 다시 추천')} onClick={() => void refresh()}><Icon name="sync" size={16} /></button>
     </div>
     {busy && <p className={styles.status} role="status">{t('본문에 어울리는 제목을 만들고 있어요…')}</p>}
     {!available && !error && <p className={styles.hint}>{t('평가가 끝나면 제목을 추천해요. 직접 작성도 가능해요.')}</p>}
@@ -78,13 +78,12 @@ export function TitleEditor({ id, article, onSaved }: { id: string; article: Bac
     </button>)}</div>
     <div className={styles.fieldGroup}>
     <label className={styles.label} htmlFor={`title-${id}`}>{t('최종 제목')}</label>
-    <input className={`${ui.field} ${styles.input}`} id={`title-${id}`} value={draft} maxLength={120} onChange={e => { setDraft(e.target.value); setSelected(null); }} />
+    {/* 홈 입력창처럼 [제목 확정]이 입력칸 안 오른쪽에. 엔터로도 확정 */}
+    <form className={`${ui.pillForm} ${styles.titleForm}`} onSubmit={e => { e.preventDefault(); void save(); }}>
+      <input className={ui.pillInput} id={`title-${id}`} value={draft} maxLength={120} onChange={e => { setDraft(e.target.value); setSelected(null); }} />
+      <button type="submit" className={ui.pillSubmit} disabled={saving || !draft.trim() || !bodyKey}>{saving ? t('저장하는 중…') : t('제목 확정')}</button>
+    </form>
     </div>
-    <div className={styles.actions}>
-      <button type="button" className={ui.btnText} onClick={() => { setDraft(''); setSelected(null); }}>{t('제목 지우기')}</button>
-      <button type="button" className={ui.btnDark} disabled={saving || !draft.trim() || !bodyKey} onClick={() => void save()}>{saving ? t('저장하는 중…') : t('제목 확정')}</button>
-    </div>
-    {confirmed && <div className={styles.confirmed}><span className={styles.confirmedLabel}><Icon name="check" size={14} />{t('현재 저장된 제목')}</span><p>{confirmed}</p></div>}
     {error && <div className={styles.error}><p className={ui.error} role="alert">{error}</p><button type="button" className={ui.btnLine} onClick={async () => {
       const run = epoch.current;
       try {

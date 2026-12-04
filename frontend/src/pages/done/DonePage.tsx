@@ -13,7 +13,7 @@ import { TitleEditor } from '../../features/titles/TitleEditor';
 import { FinalAnalysis } from '../../components/FinalAnalysis';
 import { useAuth } from '../../lib/auth';
 import { blogIdOf } from '../../lib/blog';
-import { ExportPanel } from '../../components/export/ExportPanel';
+import { ExportPanel, ExtensionTools } from '../../components/export/ExportPanel';
 import { markDraft } from '../../lib/postMeta';
 import { CoverPicker } from './CoverPicker';
 import ui from '../../components/ui.module.css';
@@ -33,7 +33,9 @@ export function DonePage() {
   const [analysisDone, setAnalysisDone] = useState(false);
   const settleAnalysis = useCallback(() => setAnalysisDone(true), []);
   const navigate = useNavigate();
-  const [edit, setEdit] = useState<{ title: string; texts: Record<string, string> } | null>(null);
+  /** 수정 중인 글. gone: 앞 문단에 붙여서 사라진 문단 */
+  const [edit, setEdit] = useState<{ title: string; texts: Record<string, string>; gone: string[] } | null>(null);
+  const paraRefs = useRef(new Map<string, HTMLTextAreaElement>());
   const [saveError, setSaveError] = useState<string | null>(null);
   useEffect(() => { setAnalysisDone(false); setEdit(null); setSaveError(null); }, [id]);
 
@@ -81,7 +83,62 @@ export function DonePage() {
     const texts: Record<string, string> = {};
     for (const b of state.article.blocks) if (!isImageBlock(b)) texts[b.id] = b.text;
     setSaveError(null);
-    setEdit({ title: state.article.title, texts });
+    setEdit({ title: state.article.title, texts, gone: [] });
+  };
+
+  /** 수정 중 보이는 문단 id (글 순서) */
+  const editIds = () => (state && edit ? state.article.blocks.filter((b) => !isImageBlock(b) && !edit.gone.includes(b.id)).map((b) => b.id) : []);
+  const focusAt = (id: string, pos: number | 'end') =>
+    requestAnimationFrame(() => {
+      const el = paraRefs.current.get(id);
+      if (!el) return;
+      el.focus();
+      const n = pos === 'end' ? el.value.length : pos;
+      el.setSelectionRange(n, n);
+    });
+
+  /** 실시간 글쓰기와 같은 키: 위·아래(맨 앞·맨 끝에서)로 문단을 오가고, 맨 앞 Backspace는 앞 문단에 붙인다 */
+  const onParaKey = (e: React.KeyboardEvent<HTMLTextAreaElement>, id: string) => {
+    if (!edit || e.nativeEvent.isComposing) return;
+    const el = e.currentTarget;
+    const collapsed = el.selectionStart === el.selectionEnd;
+    const ids = editIds();
+    const k = ids.indexOf(id);
+    if (!collapsed || k < 0) return;
+    if (el.selectionStart === 0 && k > 0 && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      focusAt(ids[k - 1], 'end');
+    } else if (el.selectionStart === el.value.length && k < ids.length - 1 && (e.key === 'ArrowDown' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      focusAt(ids[k + 1], 0);
+    } else if (e.key === 'Backspace' && el.selectionStart === 0 && k > 0) {
+      // 바로 앞이 사진이면 붙이지 않는다 (사진을 건너 글이 합쳐지지 않게)
+      const shown = state!.article.blocks.filter((x) => isImageBlock(x) || !edit.gone.includes(x.id));
+      const before = shown[shown.findIndex((x) => x.id === id) - 1];
+      if (!before || isImageBlock(before)) return;
+      e.preventDefault();
+      const prev = before.id;
+      const prevText = edit.texts[prev] ?? '';
+      setEdit({ ...edit, texts: { ...edit.texts, [prev]: prevText + el.value, [id]: '' }, gone: [...edit.gone, id] });
+      focusAt(prev, prevText.length);
+    }
+  };
+
+  /** 문단 사이 · 글 아래 빈 곳을 눌러도 가장 가까운 문단으로 (위쪽이면 맨 앞, 아래쪽이면 맨 끝) */
+  const focusNearest = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('textarea, a, button')) return;
+    let best: { el: HTMLTextAreaElement; d: number; below: boolean } | null = null;
+    for (const el of paraRefs.current.values()) {
+      const r = el.getBoundingClientRect();
+      const below = e.clientY > r.bottom;
+      const d = below ? e.clientY - r.bottom : e.clientY < r.top ? r.top - e.clientY : 0;
+      if (!best || d < best.d) best = { el, d, below };
+    }
+    if (!best) return;
+    e.preventDefault();
+    best.el.focus();
+    const n = best.below ? best.el.value.length : 0;
+    best.el.setSelectionRange(n, n);
   };
 
   /** 고친 글 저장: 바뀐 문단은 잠가서 Bloex가 다시 쓰지 않게, 비운 문단은 지운다 */
@@ -135,7 +192,7 @@ export function DonePage() {
 
   return (
     <main className={styles.main}>
-      <section aria-label={t('완성된 글')} className={styles.left}>
+      <section aria-label={t('완성된 글')} className={edit ? `${styles.left} ${styles.leftEditing}` : styles.left} onMouseDown={edit ? focusNearest : undefined}>
         <div className={styles.column}>
           {edit ? (
             <AutoTextarea
@@ -151,12 +208,15 @@ export function DonePage() {
           <div className={styles.byline}>
             {guest ? t('게스트') : user ? `blog.naver.com/${blogIdOf(user.blog_url)}` : ''} · {t('완성')}
           </div>
+          {/* 수정 중: 실시간 글쓰기처럼 칸이 보이지 않는 문단. 글 어디를 눌러도 가장 가까운 문단에 커서가 간다 */}
           <div className={styles.blocks}>
             {a.blocks.map(block => isImageBlock(block)
               ? isOn('photoUpload') && (block.image_ids ?? []).map(pid => <UploadedPhoto key={`${block.id}-${pid}`} id={pid} />)
-              : edit ? <AutoTextarea key={block.id} className={styles.editPara}
-                  value={edit.texts[block.id] ?? block.text} placeholder={t('비워 두면 이 문단을 지워요')}
-                  aria-label={t('문단')} onChange={v => setEdit({ ...edit, texts: { ...edit.texts, [block.id]: v } })} />
+              : edit ? !edit.gone.includes(block.id) && <AutoTextarea key={block.id} className={styles.editPara}
+                  inputRef={el => (el ? paraRefs.current.set(block.id, el) : paraRefs.current.delete(block.id))}
+                  value={edit.texts[block.id] ?? block.text}
+                  aria-label={t('문단')} onChange={v => setEdit({ ...edit, texts: { ...edit.texts, [block.id]: v } })}
+                  onKeyDown={e => onParaKey(e, block.id)} />
                 : block.text.trim() && <p key={block.id}>{block.text}</p>)}
             {a.blocks.length === 0 && <p className={ui.muted}>{t('아직 글이 없어요. [더 쓰러 가기]로 이야기를 들려주세요.')}</p>}
           </div>
@@ -182,16 +242,16 @@ export function DonePage() {
           </div>
         )}
 
-        {!edit && !working && !state.needs_final && <details className={styles.titleOptions}>
-          <summary>{t('제목 추천 및 편집')}</summary>
+        {/* 순서: 제목 추천 → 대표 사진 추천 → 내보내기 (블로그로 내보내기 · 본문 복사) */}
+        {!edit && !working && !state.needs_final && (
           <TitleEditor id={id} article={a} onSaved={setState} />
-        </details>}
-
-        <ExportPanel key={id} article={a} disabled={!!working || !!state.needs_final || !!edit} />
+        )}
 
         {isOn('photoUpload') && isOn('coverSuggest') && (
           <CoverPicker sessionId={id} state={state} onState={setState} disabled={!!working || state.needs_final || !!edit} />
         )}
+
+        <ExportPanel key={id} article={a} disabled={!!working || !!state.needs_final || !!edit} />
 
         {edit ? (
           <div className={styles.actions}>
@@ -208,19 +268,21 @@ export function DonePage() {
           </div>
         ) : (
         <div className={styles.actions}>
-          <div className={styles.twoBtns}>
-            <button type="button" className={`${ui.btnSoft}`} onClick={writeMore} disabled={!!working}>
+          <div className={styles.threeBtns}>
+            <button type="button" className={ui.btnSoft} onClick={writeMore} disabled={!!working}>
               {t('더 쓰러 가기')}
             </button>
-            <button type="button" className={`${ui.btnSoft} ${ui.btnBig}`} onClick={startEdit} disabled={!!working || state.needs_final || a.blocks.length === 0}>
+            <button type="button" className={ui.btnSoft} onClick={startEdit} disabled={!!working || state.needs_final || a.blocks.length === 0}>
               {t('수정하러 가기')}
             </button>
-            <Link to="/" className={`${ui.btnSoft}`}>
+            <Link to="/" className={ui.btnSoft}>
               {t('홈으로')}
             </Link>
           </div>
         </div>
         )}
+
+        <ExtensionTools />
 
       </aside>
     </main>
@@ -238,13 +300,21 @@ function UploadedPhoto({ id }: { id: string }) {
 }
 
 /** 내용만큼 늘어나는 입력칸 (완성 글 고치기) */
-function AutoTextarea({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void; className?: string; placeholder?: string; 'aria-label'?: string }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
+function AutoTextarea({ value, onChange, inputRef, ...rest }: {
+  value: string;
+  onChange: (v: string) => void;
+  inputRef?: (el: HTMLTextAreaElement | null) => void;
+  className?: string;
+  placeholder?: string;
+  'aria-label'?: string;
+  onKeyDown?: React.KeyboardEventHandler<HTMLTextAreaElement>;
+}) {
+  const ref = useRef<HTMLTextAreaElement | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
   }, [value]);
-  return <textarea ref={ref} rows={1} value={value} onChange={(e) => onChange(e.target.value)} {...rest} />;
+  return <textarea ref={(el) => { ref.current = el; inputRef?.(el); }} rows={1} value={value} onChange={(e) => onChange(e.target.value)} {...rest} />;
 }

@@ -1,7 +1,7 @@
 /**
  * 공통 사이드바 (design/DESIGN.md 4-1, 시안 Sidebar.dc.html).
  * 메뉴 순서는 홈 → 글쓰기 → 분석 → 내 글 → 메모 → 프로필 (홈 화면이 첫 채팅창 → 분석 대시보드 순이라서).
- * 기본은 접힘(아이콘만 72px), 맨 위 버튼으로 펼침(240px: 이름 + 쓰다 만 글 3개 + 언어·로그아웃).
+ * 기본은 접힘(아이콘만 72px), 맨 위 버튼으로 펼침(240px: 이름 + 임시저장 글 3개 + 언어·로그아웃).
  * 펼침 상태는 브라우저에 저장하고, 글쓰기 대화(/write/:id)에서는 늘 접는다. 좁은 화면에서는 하단 탭바.
  */
 import { useEffect, useState } from 'react';
@@ -53,7 +53,7 @@ export function Sidebar() {
     writeJSON('sidebarOpen', !saved);
   };
 
-  // 쓰다 만 글 최근 3개 (펼쳤을 때만 불러온다)
+  // 임시저장 글 최근 3개 (펼쳤을 때만 불러온다)
   const [drafts, setDrafts] = useState<SessionSummary[]>([]);
   const userKey = String(user?.id ?? '');
   const [savedTick, setSavedTick] = useState(0);

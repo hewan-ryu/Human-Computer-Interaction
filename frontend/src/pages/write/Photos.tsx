@@ -136,6 +136,8 @@ type TrayProps = {
   errors: string[];
   onDismissErrors: () => void;
   onUpload: (files: File[]) => void;
+  /** '글에 들어간 사진' 옆 카메라 버튼: 파일 고르기 창을 연다 */
+  onPickFiles?: () => void;
   onInsert: (id: string) => void;
   onExclude: (id: string) => void;
   /** 끌어서 글 속 원하는 자리에 넣기 */
@@ -144,12 +146,14 @@ type TrayProps = {
 };
 
 /** 글 아래 사진 칸: 누르면 글에 넣는다. 뺀 사진은 흐리게, 누르면 다시 넣는다. */
-/** 글 아래 사진 칸: 아직 글에 없는 사진과 뺀 사진. 사진 개수·[사진 올리기]는 빼고, 올리기는 대화창 카메라 버튼으로 한다. */
+/** 글 아래 사진 칸: 아직 글에 없는 사진, 글에 들어간 사진(✓), 뺀 사진. 사진 개수·[사진 올리기]는 빼고, 올리기는 대화창 카메라 버튼으로 한다. */
 export function PhotoTray(p: TrayProps) {
   // 비슷한 사진 묶음은 대표 사진(active)만 보여 주고, 나머지 컷은 [+N]으로 센다
   const unplaced = p.photos.filter((x) => !p.placedIds.has(x.id) && x.status === 'active');
   const excluded = p.photos.filter((x) => !p.placedIds.has(x.id) && x.status === 'excluded');
-  if (!p.analyzing && p.errors.length === 0 && unplaced.length === 0 && excluded.length === 0) return null;
+  const placed = p.photos.filter((x) => p.placedIds.has(x.id));
+  // 카메라 버튼이 있으면(사진 올리기) 사진이 없어도 '글에 들어간 사진' 줄은 늘 보인다
+  if (!p.onPickFiles && !p.analyzing && p.errors.length === 0 && unplaced.length === 0 && placed.length === 0 && excluded.length === 0) return null;
 
   return (
     <section className={styles.tray} aria-label={t('사진')}>
@@ -194,6 +198,31 @@ export function PhotoTray(p: TrayProps) {
               </div>
             ))}
           </div>
+        </>
+      )}
+      {(placed.length > 0 || p.onPickFiles) && (
+        <>
+          <div className={styles.trayLabelRow}>
+            <span className={styles.trayLabel}>{t('글에 들어간 사진')}</span>
+            {p.onPickFiles && (
+              <button type="button" className={styles.trayCamera} disabled={p.uploading} onClick={p.onPickFiles}
+                aria-label={p.uploading ? t('올리는 중…') : t('사진 올리기')} title={p.uploading ? t('올리는 중…') : t('사진 올리기')}>
+                <Icon name="camera" size={18} />
+              </button>
+            )}
+          </div>
+          {placed.length > 0 && <div className={styles.trayGrid}>
+            {placed.map((x) => (
+              <div key={x.id} className={styles.trayItem} title={t('글에 들어가 있어요')}>
+                <span className={styles.trayPick}>
+                  <Thumb id={x.id} alt={altOf(x)} />
+                </span>
+                <span className={styles.trayPlaced} aria-label={t('글에 들어가 있어요')}>
+                  <Icon name="check" size={12} strokeWidth={2.6} />
+                </span>
+              </div>
+            ))}
+          </div>}
         </>
       )}
       {excluded.length > 0 && (

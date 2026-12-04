@@ -9,7 +9,7 @@
  * - 노드 모양(타원 비율·기울기·끊긴 선 위치)은 단어로 만든 시드 난수 → 같은 단어는 늘 같은 모양
  * - 새로고침: 계절마다 섞은 대기열에서 3개씩 꺼내, 한 바퀴 돌기 전에는 같은 키워드가 다시 나오지 않는다
  */
-import { useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import raw from './seasonTrendData.json';
 import styles from './SeasonTrend.module.css';
 import box from './Insight.module.css';
@@ -23,11 +23,15 @@ const DATA = raw as Record<string, Keyword[]>;
 const SEASONS = ['봄', '여름', '가을', '겨울'];
 const MAX_KW = 3;
 const MAX_LINK = 3;
-const W = 600;
-const H = 500;
+// 그림판: 넓은 화면은 박스 가로 전체(1200×520), 좁은 화면(760px 이하)은 예전처럼 600×500 (작게 줄어들지 않게)
+const CANVAS = { wide: { w: 1200, h: 520 }, narrow: { w: 600, h: 500 } };
+const isNarrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
 const PAD = 14;
 /** 그라데이션 단계: 가운데 색 → 가장자리 흰색 (흰색 섞는 비율 = offset^1.6) */
 const STOPS = [0, 0.2, 0.4, 0.6, 0.75, 0.88, 1];
+const LINK_FS = 19; // 연계 단어 글씨 (자리가 모자라면 15까지 줄인다)
+const LINK_GAP = 40; // 키워드 테두리와 연계 단어 테두리 사이 (연결선 길이)
+const NODE_PAD = 9; // 노드끼리 밀어낼 때 더 두는 여유
 
 type Node = {
   kind: 'kw' | 'link';
@@ -62,12 +66,12 @@ function seeded(str: string): () => number {
 }
 const textWidth = (s: string, size: number) => [...s].reduce((w, c) => w + (/[\uAC00-\uD7A3]/.test(c) ? size : size * 0.62), 0);
 
-/** 가로로 조금 긴 타원, 단어마다 조금씩 다르게. 감싸는 선은 두 군데 살짝 끊긴다 */
+/** 동그라미 (글로우 노드). 크기만 단어마다 조금씩 다르게. dash는 예전 끊긴 선 모양 (지금은 CSS로 끊김 없이 그린다) */
 function shape(word: string, base: number) {
   const rnd = seeded(word);
-  const rx = base * (1.12 + rnd() * 0.16);
-  const ry = base * (0.84 + rnd() * 0.1);
-  const rot = (rnd() - 0.5) * 14;
+  const rx = base * (1 + rnd() * 0.08);
+  const ry = rx;
+  const rot = 0;
   const g1 = 4 + rnd() * 4;
   const g2 = 3 + rnd() * 4;
   const seg1 = 30 + rnd() * 25;
@@ -75,38 +79,45 @@ function shape(word: string, base: number) {
   return { rx, ry, rot, dash };
 }
 
-function anchors(n: number): [number, number][] {
-  if (n === 1) return [[300, 245]];
-  if (n === 2) return [[195, 210], [405, 290]];
-  return shuffle<[number, number]>([[160, 150], [440, 165], [295, 365]]);
+function anchors(n: number, narrow: boolean): [number, number][] {
+  if (narrow) {
+    if (n === 1) return [[300, 245]];
+    if (n === 2) return [[195, 210], [405, 290]];
+    return shuffle<[number, number]>([[160, 150], [440, 165], [295, 365]]);
+  }
+  // 키워드는 왼쪽 · 가운데 · 오른쪽으로 넓게 (위아래도 엇갈리게)
+  if (n === 1) return [[600, 260]];
+  if (n === 2) return [[360, 220], [840, 300]];
+  return shuffle<[number, number]>([[230, 190], [600, 340], [970, 180]]);
 }
 
 /** 타원 가장자리까지의 거리 (방향 a) */
 const edgeDist = (n: { rx: number; ry: number }, a: number) => (n.rx * n.ry) / Math.hypot(n.ry * Math.cos(a), n.rx * Math.sin(a));
 
-function layout(season: string, kws: Keyword[]): Layout {
+function layout(season: string, kws: Keyword[], narrow: boolean): Layout {
+  const { w: W, h: H } = narrow ? CANVAS.narrow : CANVAS.wide;
   const nodes: Node[] = [];
   const edges: [Node, Node][] = [];
-  const pos = anchors(kws.length);
+  const pos = anchors(kws.length, narrow);
   const seasonMax = Math.max(...DATA[season].map((x) => x.posts));
   kws.forEach((k, i) => {
     // 면적 ∝ 글 수 (반지름 ∝ √글수). 그 계절의 가장 큰 키워드를 기준으로
-    const base = Math.max(34, 90 * Math.sqrt(k.posts / seasonMax));
-    const fs = Math.max(16, Math.min(28, base * 0.31));
+    const base = Math.max(37, 98 * Math.sqrt(k.posts / seasonMax));
+    const fs = Math.max(24, Math.min(40, base * 0.4));
     const s = shape(k.keyword, base);
     const kn: Node = { kind: 'kw', word: k.keyword, posts: k.posts, x: pos[i][0], y: pos[i][1], fixed: true, fs, ...s };
-    kn.rx = Math.max(kn.rx, textWidth(k.keyword, fs) / 2 + 16);
+    kn.rx = kn.ry = Math.max(kn.rx, textWidth(k.keyword, fs) / 2 + 16);
     nodes.push(kn);
     const chosen = shuffle(k.links).slice(0, MAX_LINK);
     const mx = Math.max(...k.links.map((l) => l.posts));
     const start = Math.random() * Math.PI * 2; // 키워드를 빙 둘러싸게 (방향은 매번 조금 다르게)
     chosen.forEach((l, j) => {
-      const lbase = Math.min(18 + 10 * Math.sqrt(l.posts / mx), base * 0.62); // 연계 단어는 항상 키워드보다 작게
-      const ln: Node = { kind: 'link', word: l.word, posts: l.posts, parent: kn, x: 0, y: 0, fixed: false, fs: 12, ...shape(l.word, lbase) };
-      ln.rx = Math.min(Math.max(ln.rx, textWidth(l.word, 12) / 2 + 11), kn.rx * 0.82);
-      if (textWidth(l.word, 12) / 2 + 9 > ln.rx) ln.fs = Math.max(10, (12 * (ln.rx - 9) * 2) / textWidth(l.word, 12));
+      const lbase = Math.min(26 + 12 * Math.sqrt(l.posts / mx), base * 0.7); // 연계 단어는 항상 키워드보다 작게
+      const ln: Node = { kind: 'link', word: l.word, posts: l.posts, parent: kn, x: 0, y: 0, fixed: false, fs: LINK_FS, ...shape(l.word, lbase) };
+      ln.rx = ln.ry = Math.min(Math.max(ln.rx, textWidth(l.word, LINK_FS) / 2 + 12), kn.rx * 0.9);
+      if (textWidth(l.word, LINK_FS) / 2 + 10 > ln.rx) ln.fs = Math.max(15, (LINK_FS * (ln.rx - 10) * 2) / textWidth(l.word, LINK_FS));
       const a = start + (Math.PI * 2 * j) / chosen.length + (Math.random() - 0.5) * 0.5;
-      const d = edgeDist(kn, a) + 26 + ln.rx;
+      const d = edgeDist(kn, a) + LINK_GAP + ln.rx;
       ln.x = kn.x + Math.cos(a) * d;
       ln.y = kn.y + Math.sin(a) * d;
       nodes.push(ln);
@@ -114,7 +125,7 @@ function layout(season: string, kws: Keyword[]): Layout {
     });
   });
   // 겹침 풀기: 타원을 원으로 근사해 연계 노드만 밀어내고, 자기 키워드 쪽으로 살짝 당겨 둘러싼 모양 유지
-  const R = (n: Node) => (n.rx * 1.1 + n.ry) / 2 + 3;
+  const R = (n: Node) => (n.rx * 1.1 + n.ry) / 2 + NODE_PAD;
   for (let it = 0; it < 200; it++) {
     for (let a = 0; a < nodes.length; a++) {
       for (let b = a + 1; b < nodes.length; b++) {
@@ -143,7 +154,7 @@ function layout(season: string, kws: Keyword[]): Layout {
     for (const n of nodes) {
       if (n.fixed || !n.parent) continue;
       const p = n.parent;
-      const want = edgeDist(p, Math.atan2(n.y - p.y, n.x - p.x)) + 26 + n.rx;
+      const want = edgeDist(p, Math.atan2(n.y - p.y, n.x - p.x)) + LINK_GAP + n.rx;
       const dx = n.x - p.x;
       const dy = n.y - p.y;
       const dist = Math.hypot(dx, dy) || 0.01;
@@ -168,7 +179,7 @@ function edgeLine([a, b]: [Node, Node]) {
   return { x1: a.x + Math.cos(ang) * da, y1: a.y + Math.sin(ang) * da, x2: b.x - Math.cos(ang) * db, y2: b.y - Math.sin(ang) * db };
 }
 
-type View = { season: string; kws: Keyword[]; layout: Layout; n: number };
+type View = { season: string; kws: Keyword[]; layout: Layout; n: number; narrow: boolean };
 
 export function SeasonTrend() {
   // 계절마다 섞은 대기열. 탭을 바꿨다 돌아와도 이어진다
@@ -183,9 +194,9 @@ export function SeasonTrend() {
     }
     return picked;
   };
-  const build = (s: string, n: number): View => {
+  const build = (s: string, n: number, narrow = isNarrow()): View => {
     const kws = nextKeywords(s);
-    return { season: s, kws, layout: kws.length ? layout(s, kws) : { nodes: [], edges: [] }, n };
+    return { season: s, kws, layout: kws.length ? layout(s, kws, narrow) : { nodes: [], edges: [] }, n, narrow };
   };
   // 첫 화면: 대기열을 새로 만들고 앞의 3개를 보여 준다 (두 번 불려도 대기열을 다시 만들 뿐이라 결과가 같다)
   const [view, setView] = useState<View>(() => {
@@ -193,8 +204,18 @@ export function SeasonTrend() {
     const list = shuffle(DATA[s] ?? []);
     queues.current[s] = list.slice(MAX_KW);
     const kws = list.slice(0, MAX_KW);
-    return { season: s, kws, layout: kws.length ? layout(s, kws) : { nodes: [], edges: [] }, n: 0 };
+    const narrow = isNarrow();
+    return { season: s, kws, layout: kws.length ? layout(s, kws, narrow) : { nodes: [], edges: [] }, n: 0, narrow };
   });
+  // 화면 폭이 좁은 쪽 ↔ 넓은 쪽으로 넘어가면 같은 키워드로 다시 배치한다
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 760px)');
+    const onChange = () =>
+      setView((v) => (v.narrow === mq.matches ? v : { ...v, narrow: mq.matches, n: v.n + 1, layout: v.kws.length ? layout(v.season, v.kws, mq.matches) : v.layout }));
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const canvas = view.narrow ? CANVAS.narrow : CANVAS.wide;
   const [spin, setSpin] = useState(0);
   const [tip, setTip] = useState<{ x: number; y: number; lines: [string, string] } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -221,7 +242,9 @@ export function SeasonTrend() {
   const { nodes, edges } = view.layout;
   const drawNode = (n: Node, i: number, delay: number) => {
     const id = `season-g${view.n}-${i}`;
-    const lighten = n.kind === 'kw' ? 0 : 0.35; // 연계 단어는 한 단계 옅게
+    // 글로우: 가운데 민트에서 가장자리 흰색으로. 연계 단어는 거의 흰색에 옅은 민트만
+    const lighten = n.kind === 'kw' ? 0 : 0.7;
+    const kw = n.kind === 'kw';
     return (
       <g key={id}>
         <defs>
@@ -230,7 +253,7 @@ export function SeasonTrend() {
               <stop
                 key={o}
                 offset={o}
-                style={{ stopColor: `color-mix(in srgb, var(--season-node), white ${Math.round((lighten + (1 - lighten) * o ** 1.6) * 100)}%)` }}
+                style={{ stopColor: `color-mix(in srgb, var(--season-glow), white ${Math.round((lighten + (1 - lighten) * o ** 1.3) * 100)}%)` }}
               />
             ))}
           </radialGradient>
@@ -243,13 +266,13 @@ export function SeasonTrend() {
           onMouseLeave={() => setTip(null)}
         >
           <g transform={`rotate(${n.rot} ${n.x} ${n.y})`}>
-            <ellipse cx={n.x} cy={n.y} rx={n.rx} ry={n.ry} fill={`url(#${id})`} />
+            <ellipse cx={n.x} cy={n.y} rx={n.rx} ry={n.ry} fill={`url(#${id})`} className={kw ? styles.glowKw : styles.glowLink} />
             <ellipse
               cx={n.x}
               cy={n.y}
               rx={n.rx}
               ry={n.ry}
-              className={styles.ring}
+              className={kw ? styles.ringKw : styles.ringLink}
               pathLength={100}
               strokeDasharray={n.dash.array}
               strokeDashoffset={n.dash.offset}
@@ -279,7 +302,7 @@ export function SeasonTrend() {
 
       <div className={styles.controls}>
         <p className={styles.sub}>
-          {t('{s} 키워드 {total}개 중 {n}개 · 새로고침하면 다른 조합', { s: seasonName, total, n: view.kws.length })}
+          {t('{s} 키워드 {total}개 중 {n}개', { s: seasonName, total, n: view.kws.length })}
         </p>
         <div className={styles.ctrl}>
           <div role="tablist" aria-label={t('계절 선택')} className={styles.tabs}>
@@ -307,10 +330,10 @@ export function SeasonTrend() {
         </div>
       </div>
 
-      <div className={styles.stage} ref={stageRef}>
-        <svg key={view.n} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('트렌드 키워드와 연계 단어 연관어 네트워크')}>
+      <div className={styles.stage} ref={stageRef} style={{ aspectRatio: `${canvas.w} / ${canvas.h}` }}>
+        <svg key={view.n} viewBox={`0 0 ${canvas.w} ${canvas.h}`} role="img" aria-label={t('트렌드 키워드와 연계 단어 연관어 네트워크')}>
           {!nodes.length ? (
-            <text x={W / 2} y={H / 2} textAnchor="middle" className={styles.empty}>
+            <text x={canvas.w / 2} y={canvas.h / 2} textAnchor="middle" className={styles.empty}>
               {t('이 계절의 트렌드 데이터가 없습니다')}
             </text>
           ) : (

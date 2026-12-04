@@ -1,20 +1,27 @@
 /* 공통 부품 (design/DESIGN.md 4-2, 4-3): 알약 입력창, 세그먼트 탭, 목록 행, 알약 버튼, 화면 제목, 세이지 번짐 */
 
 /* ---- 화면 틀: 사이드바 오른쪽 내용 (메모·내 글·글쓰기 시작·프로필) */
-.page { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; position: relative; }
+.page { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; position: relative; } /* 번짐(blob)이 옆으로 삐져나와도 가로 스크롤이 생기지 않게 */
 .column { position: relative; max-width: 860px; margin: 0 auto; padding: 64px 40px 80px; display: flex; flex-direction: column; gap: 24px; }
 /* 넓은 페이지 (메모 · 내 글 · 프로필): 큰 화면에서 가로를 더 쓴다 */
 .columnWide { composes: column; max-width: 1200px; padding-left: 56px; padding-right: 56px; }
+/* 분석 페이지와 같은 너비: 내용 1200px + 양옆 56px (메모 · 프로필 · 내 글 · 글쓰기 시작) */
+.columnFull { composes: columnWide; max-width: 1312px; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .title { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; }
-.count { font-size: 14px; color: var(--muted); }
-.muted { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
-.error { margin: 0; font-size: 13px; color: var(--danger); }
+.count { font-size: 14.5px; color: var(--muted); }
+.muted { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.error { margin: 0; font-size: 14.5px; color: var(--danger); }
 .empty { margin: 0; padding: 32px 0; text-align: center; font-size: 15px; color: var(--muted); }
 
 /* ---- 세이지 번짐 (움직이지 않음) */
 .blob { position: absolute; border-radius: 50%; filter: blur(110px); pointer-events: none; }
 .blobCorner { composes: blob; width: 520px; height: 380px; right: -80px; top: -160px; background: var(--sage); opacity: 0.6; }
+/* 긴 페이지 아래쪽 번짐: 위쪽(blobCorner · blobLow)과 같은 배치 = 오른쪽 위 세이지, 왼쪽 아래 연두. 내용(column) 끝 기준이고, column에 isolation: isolate가 있어야 글씨 뒤로 깔린다 */
+.blobFootRight { composes: blob; z-index: -1; width: 520px; height: 380px; right: -80px; bottom: 38%; background: var(--sage); opacity: 0.6; }
+.blobFootLeft { composes: blob; z-index: -1; width: 600px; height: 420px; left: -140px; bottom: 2%; background: var(--green-soft); opacity: 0.9; }
+/* 왼쪽 아래 연두 번짐 (홈 화면 blobB처럼). 오른쪽 위 blobCorner와 같이 쓴다 */
+.blobLow { composes: blob; width: 600px; height: 420px; left: -140px; top: 48%; background: var(--green-soft); opacity: 0.9; }
 
 /* ---- 알약 입력창 */
 .pillForm {
@@ -50,7 +57,7 @@
 .seg { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fill); }
 .segBtn {
   border: 0; padding: 7px 14px; border-radius: 999px; background: transparent; color: var(--ink-2);
-  font-size: 13px; font-weight: 600; transition: background 0.15s, color 0.15s;
+  font-size: 14.5px; font-weight: 600; transition: background 0.15s, color 0.15s;
 }
 .segOn { composes: segBtn; background: var(--bg); color: var(--ink); box-shadow: var(--shadow-tab); }
 
@@ -66,7 +73,7 @@
 
 /* ---- 알약 버튼 */
 .btn {
-  height: 36px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  height: 36px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 14.5px; font-weight: 600; white-space: nowrap;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s, opacity 0.15s;
 }
 .btn:disabled { opacity: 0.4; }
@@ -91,7 +98,7 @@
 }
 
 @media (max-width: 760px) {
-  .column, .columnWide { padding: 40px 16px 96px; }
+  .column, .columnWide, .columnFull { padding: 40px 16px 96px; }
   .title { font-size: 26px; }
 }
 

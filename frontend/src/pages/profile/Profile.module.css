@@ -1,5 +1,6 @@
 /* 프로필 (DESIGN.md 5-9) */
-.hint { margin: 0; font-size: 12px; color: var(--muted); }
+.column { isolation: isolate; } /* 아래쪽 번짐(ui.blobFoot*)을 글씨 뒤로 */
+.hint { margin: 0; font-size: 14.5px; color: var(--muted); }
 
 /* 내 정보 한 줄 */
 .me { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -9,16 +10,16 @@
 }
 .meText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .meText b { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
-.meText span { font-size: 14px; color: var(--muted); }
+.meText span { font-size: 14.5px; color: var(--muted); }
 .nameForm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .nameInput { width: 240px; height: 40px; }
 .nameForm .hint { flex-basis: 100%; padding-left: 20px; }
 
-/* 숫자 3개: 구분선으로 나눈 한 줄 */
-.counts { display: flex; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
-.count { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 16px 20px; font-size: 13px; color: var(--muted); }
-.count + .count { border-left: 1px solid var(--line); }
-.count b { font-size: 24px; font-weight: 700; color: var(--ink); }
+/* 글 · 메모 개수: 아이디 아래 작게 "완성한 글 1 · 쓰다 만 글 0 · 메모 1" */
+.counts { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 4px; }
+.meText .count { font-size: 14.5px; color: var(--ink-2); white-space: nowrap; }
+.count + .count::before { content: '·'; margin: 0 8px; color: var(--muted); }
+.meText .count b { margin-left: 4px; font-size: inherit; font-weight: 700; color: var(--ink); }
 
 /* Bloex가 파악한 내 문체: 박스 없이 문서처럼 (제목 → 요약 → 갈래 제목 + 밑줄 → 항목 이름 / 설명) */
 .tone { display: flex; flex-direction: column; gap: 24px; padding-top: 12px; }
@@ -37,7 +38,7 @@
 .syncSpinning { composes: syncBtn; }
 .syncSpinning svg { animation: spin 1s linear infinite; }
 .syncSpinning:disabled { opacity: 1; cursor: progress; color: var(--green-ink); }
-.toneMeta { margin: 0; font-size: 12px; color: var(--muted); }
+.toneMeta { margin: 0; font-size: 14.5px; color: var(--muted); }
 .summary { margin: 0; max-width: 860px; font-size: 15px; font-weight: 600; line-height: 1.85; color: var(--ink); }
 /* 말투 · 글 구조: 넓은 화면에서는 두 박스를 나란히 */
 .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
@@ -50,25 +51,25 @@
 .group:hover, .group:focus-within { border-color: var(--green-focus); box-shadow: var(--ring), 0 0 24px rgba(124, 203, 134, 0.25); }
 .lines { margin: 0; display: flex; flex-direction: column; gap: 20px; }
 .lineItem { display: flex; flex-direction: column; gap: 6px; }
-.lineItem dt { font-size: 14px; font-weight: 700; color: var(--ink); }
-.lineItem dd { margin: 0; font-size: 14px; line-height: 1.85; color: var(--ink-2); }
+.lineItem dt { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.lineItem dd { margin: 0; font-size: 14.5px; line-height: 1.85; color: var(--ink-2); }
 .example { margin: 0; padding: 14px 18px; border-radius: 14px; background: var(--green-faint); display: flex; flex-direction: column; gap: 8px; }
 .exampleHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .example figcaption { font-size: 15px; font-weight: 600; color: var(--ink); }
 .example p { margin: 0; font-size: 15px; line-height: 1.85; white-space: pre-line; }
-.progress { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.progress { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--muted); }
 .actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 
 .toneForm { display: flex; flex-direction: column; }
-.toneField { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 12px; padding: 6px 0; font-size: 14px; }
+.toneField { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 12px; padding: 6px 0; font-size: 14.5px; }
 .toneField b { font-weight: 600; }
 .input {
-  height: 40px; padding: 0 16px; border: 1px solid var(--line-input); border-radius: 999px; background: var(--bg); font-size: 14px; color: var(--ink); min-width: 0;
+  height: 40px; padding: 0 16px; border: 1px solid var(--line-input); border-radius: 999px; background: var(--bg); font-size: 14.5px; color: var(--ink); min-width: 0;
 }
 .input:focus { outline: none; border-color: var(--green-focus); box-shadow: var(--ring); }
 .toneForm .hint { margin-top: 8px; }
 .toneGroup { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
-.toneGroup legend { padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.toneGroup legend { padding: 0; margin-bottom: 4px; font-size: 14.5px; font-weight: 700; color: var(--muted); }
 .groupTitle { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em; color: var(--heading); }
 
 /* 세션 안내: 구분선 아래 한 줄 */

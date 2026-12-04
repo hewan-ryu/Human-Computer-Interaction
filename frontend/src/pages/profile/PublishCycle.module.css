@@ -3,7 +3,7 @@
 .head { display: flex; flex-direction: column; gap: 4px; }
 .title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.card { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-soft); min-width: 0; }
+.card { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--green-faint); min-width: 0; }
 .cardTitle { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
 .cardSub { margin: 6px 0 16px; font-size: 15px; color: var(--ink); }
 .panel { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 220px; padding: 20px; border-radius: 12px; background: var(--bg); }
@@ -16,7 +16,7 @@
 .fillSoft { background: var(--sage-2); }
 .fillDeep { background: var(--green); }
 .barValue { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.15; white-space: nowrap; }
-.barValue small { font-size: 13px; font-weight: 400; }
+.barValue small { font-size: 14.5px; font-weight: 400; }
 .barLabel { font-size: 16px; color: var(--ink); }
 
 /* 나: 도넛 2개 (중앙값 대비 %) */
@@ -33,7 +33,7 @@
 .ring figcaption b { font-size: 17px; font-weight: 700; }
 
 .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0; font-size: 15px; color: var(--ink); text-align: center; }
-.retry { padding: 6px 14px; border: 0; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 600; cursor: pointer; }
+.retry { padding: 6px 14px; border: 0; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 14.5px; font-weight: 600; cursor: pointer; }
 
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); }

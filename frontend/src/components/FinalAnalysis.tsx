@@ -39,21 +39,23 @@ export function FinalAnalysis({ id, article, onSettled }: Props) {
   return <section className={styles.feedback} aria-label={t('완성 글 분석')} aria-live="polite">
     {loading ? <p role="status">{t('완성된 글의 특성을 살펴보고 있어요…')}</p> : !feedback ?
       <p role="status">{t('글은 저장됐어요. 현재 분석 결과를 표시할 수 없어요.')}</p> : <>
-        <div className={styles.strengths}>
+        {/* 박스 1: 글의 장점 + 보완할 점 */}
+        <div className={styles.card}>
           <h3>{t('글의 장점')}</h3>
           <h4>{t('차별성 장점')}</h4>
           <p>{feedback.differentiation_strength ?? t('전하고 싶은 내용을 한 편의 글로 정리해 독자와 나눌 수 있는 바탕을 만들었어요.')}</p>
           <h4>{t('경험성 장점')}</h4>
           <p>{feedback.experiential_strength ?? t('글로 남긴 내용은 나중에 다시 돌아보며 기억과 생각을 정리하는 데 도움이 될 수 있어요.')}</p>
+          {feedback.improvement && <div className={styles.improvement}>
+            <h3>{t('보완할 점')}</h3><p>{feedback.improvement}</p>
+          </div>}
         </div>
-        {feedback.improvement && <div className={styles.improvement}>
-          <h3>{t('보완할 점')}</h3><p>{feedback.improvement}</p>
-        </div>}
-        {feedback.classification && <div>
-          <strong>{t('글 유형 (자동 분류)')}</strong>
-          <dl>
-            <dt>{t('장소 유형')}</dt><dd>{t(feedback.classification.where)}</dd>
-            <dt>{t('음식 유형')}</dt><dd>{feedback.classification.what.map(value => t(value)).join(', ')}</dd>
+        {/* 박스 2: 글 유형 (장소 · 음식을 가로로) */}
+        {feedback.classification && <div className={styles.card}>
+          <h3>{t('글 유형')}</h3>
+          <dl className={styles.types}>
+            <div><dt>{t('장소 유형')}</dt><dd>{t(feedback.classification.where)}</dd></div>
+            <div><dt>{t('음식 유형')}</dt><dd>{feedback.classification.what.map(value => t(value)).join(', ')}</dd></div>
           </dl>
         </div>}
       </>}

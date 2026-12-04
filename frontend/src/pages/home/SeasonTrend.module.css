@@ -1,11 +1,11 @@
 /* 4. 계절 트렌드 (명세: design/DESIGN.md 5-2) */
 .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: -6px 0 8px; }
-.sub { margin: 0; font-size: 13px; color: var(--ink); }
+.sub { margin: 0; font-size: 14.5px; color: var(--ink); }
 .ctrl { display: flex; align-items: center; gap: 8px; }
 .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--fill); }
 .tabs button {
   min-height: 34px; padding: 6px 14px; border: 0; border-radius: 999px; background: none;
-  font-size: 14px; font-weight: 500; color: var(--seg-ink); cursor: pointer;
+  font-size: 14.5px; font-weight: 500; color: var(--seg-ink); cursor: pointer;
 }
 .tabs button[aria-selected='true'] { background: var(--ink); color: var(--bg); font-weight: 700; }
 .tabs button:not([aria-selected='true']):hover { color: var(--ink); }
@@ -32,15 +32,27 @@
   background: radial-gradient(closest-side, color-mix(in srgb, var(--green-soft) 90%, transparent), transparent);
 }
 /* 스테이지: 600×500 좌표를 비율 그대로 늘린다 */
-.stage { position: relative; width: min(100%, 720px); aspect-ratio: 6 / 5; margin: 0 auto; font-family: var(--font-board); }
+.stage { position: relative; width: 100%; margin: 0 auto; font-family: var(--font-board); } /* 가로세로 비율은 SeasonTrend.tsx의 CANVAS (style로 넣는다) */
 .stage svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
 
 .node { cursor: default; animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.ring, .edge { fill: none; stroke: var(--season-ring); stroke-width: 0.6; }
-.edge { animation: fade 0.6s ease-out both; }
+/* 글로우 노드: 민트 그라데이션 + 초록 테두리 + 바깥으로 번지는 초록 빛. 테두리는 끊김 없이 (점선 속성을 CSS로 덮는다) */
+.ringKw, .ringLink { fill: none; stroke-dasharray: none; }
+.ringKw { stroke: var(--green-focus); stroke-width: 2; }
+.ringLink { stroke: rgba(124, 203, 134, 0.45); stroke-width: 1; }
+.glowKw { filter: drop-shadow(0 0 16px rgba(124, 203, 134, 0.45)); }
+.glowLink { filter: drop-shadow(0 0 6px rgba(124, 203, 134, 0.18)); }
+/* 연결선: 반짝이는 네온. 초록 선에 빛을 두르고, 밝기가 천천히 오르내린다 */
+.edge {
+  fill: none; stroke: #8fe0a0; stroke-width: 1.6; stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(124, 220, 140, 0.95)) drop-shadow(0 0 8px rgba(124, 203, 134, 0.6));
+}
+.edge { animation: fade 0.6s ease-out both, neon 2.4s ease-in-out 0.6s infinite alternate; }
+@keyframes neon { from { opacity: 0.55; } to { opacity: 1; } }
 .kwText, .linkText { pointer-events: none; font-weight: 400; }
+.kwText { font-weight: 700; }
 .kwText { fill: var(--ink); letter-spacing: -0.02em; }
-.linkText { fill: var(--ink-2); }
+.linkText { fill: var(--ink); }
 .empty { fill: var(--ink); font-size: 15px; }
 @keyframes grow { from { opacity: 0; transform: scale(0.75); } to { opacity: 1; transform: scale(1); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -48,15 +60,15 @@
 .tip {
   position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
   padding: 7px 11px; border: 1px solid var(--line-input); border-radius: 10px; background: var(--bg);
-  font-size: 12px; color: var(--ink); white-space: nowrap; box-shadow: 0 4px 14px rgba(24, 24, 27, 0.06);
+  font-size: 14.5px; color: var(--ink); white-space: nowrap; box-shadow: 0 4px 14px rgba(24, 24, 27, 0.06);
 }
 .tip b { font-weight: 700; }
 
-.legend { display: flex; align-items: center; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--ink); }
+.legend { display: flex; align-items: center; gap: 16px; margin-top: 10px; font-size: 14.5px; color: var(--ink); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.keyKw, .keyLink { display: inline-block; border-radius: 50%; border: 1px solid var(--season-ring); }
-.keyKw { width: 16px; height: 12px; background: radial-gradient(ellipse, var(--season-node), var(--bg)); }
-.keyLink { width: 11px; height: 8px; background: radial-gradient(ellipse, color-mix(in srgb, var(--season-node), white 35%), var(--bg)); }
+.keyKw, .keyLink { display: inline-block; border-radius: 50%; }
+.keyKw { width: 16px; height: 16px; border: 1.5px solid var(--green-focus); background: radial-gradient(circle, var(--season-glow), var(--bg)); box-shadow: 0 0 8px rgba(124, 203, 134, 0.45); }
+.keyLink { width: 11px; height: 11px; border: 1px solid rgba(124, 203, 134, 0.45); background: radial-gradient(circle, color-mix(in srgb, var(--season-glow), white 70%), var(--bg)); }
 
 @media (prefers-reduced-motion: reduce) {
   .node, .edge { animation: none; }

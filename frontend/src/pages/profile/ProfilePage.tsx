@@ -191,7 +191,11 @@ export function ProfilePage() {
   return (
     <main className={ui.page}>
       <div aria-hidden="true" className={ui.blobCorner} />
-      <div className={ui.columnWide}>
+      <div aria-hidden="true" className={ui.blobLow} />
+      <div className={`${ui.columnFull} ${styles.column}`}>
+        {/* 페이지가 길어서 아래쪽에도 번짐 두 개 (내용 뒤에 깔린다) */}
+        <div aria-hidden="true" className={ui.blobFootLeft} />
+        <div aria-hidden="true" className={ui.blobFootRight} />
         <h1 className={ui.title}>{t('프로필')}</h1>
 
         <section aria-label={t('내 정보')} className={styles.me}>
@@ -203,6 +207,12 @@ export function ProfilePage() {
               <div className={styles.meText}>
                 <b>{nickname}</b>
                 <span>{blogId ? `blog.naver.com/${blogId}` : t('기본 문체로 작성해요')}</span>
+                {/* 글 · 메모 개수: 아이디 아래 작게 한 줄 */}
+                <div className={styles.counts}>
+                  <Count label={t('완성한 글')} n={done} />
+                  <Count label={t('임시저장 글')} n={drafts} />
+                  <Count label={t('메모')} n={memoCount ?? undefined} />
+                </div>
               </div>
               <button type="button" className={ui.btnDark} onClick={() => setNameDraft(nickname)}>
                 {t('닉네임 바꾸기')}
@@ -236,12 +246,6 @@ export function ProfilePage() {
             </form>
           )}
         </section>
-
-        <div className={styles.counts}>
-          <Count label={t('완성한 글')} n={done} />
-          <Count label={t('쓰다 만 글')} n={drafts} />
-          <Count label={t('메모')} n={memoCount ?? undefined} />
-        </div>
 
         <PublishCycle />
 
@@ -374,8 +378,8 @@ export function ProfilePage() {
 function Count({ label, n }: { label: string; n?: number }) {
   return (
     <span className={styles.count}>
-      <b>{n ?? '–'}</b>
       {label}
+      <b>{n ?? '–'}</b>
     </span>
   );
 }

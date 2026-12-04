@@ -95,7 +95,8 @@ export function MemoPage() {
   return (
     <main className={ui.page}>
       <div aria-hidden="true" className={ui.blobCorner} />
-      <div className={ui.columnWide}>
+      <div aria-hidden="true" className={ui.blobLow} />
+      <div className={`${ui.columnFull} ${styles.column}`}>
         <div className={ui.head}>
           <h1 className={ui.title}>{t('메모')}</h1>
           {memos && <span className={ui.count}>{t('{n}개', { n: all.length })}</span>}
@@ -189,12 +190,28 @@ export function MemoPage() {
                 </article>
               );
             })}
+            {/* 마지막 줄의 빈 칸은 빈 메모지로 채운다. 누르면 위 입력칸으로 */}
+            {EMPTY_HINTS.slice(0, (3 - (all.length % 3)) % 3).map((hint, i) => (
+              <button
+                key={hint}
+                type="button"
+                className={`${styles.emptyNote} ${i === 1 ? styles.emptyNoteFaint : ''}`}
+                onClick={() => document.getElementById('newmemo')?.focus()}
+              >
+                <span className={styles.emptyPlus} aria-hidden="true">
+                  <Icon name="plus" size={14} />
+                </span>
+                {t(hint)}
+              </button>
+            ))}
           </div>
         )}
       </div>
     </main>
   );
 }
+
+const EMPTY_HINTS = ['다녀온 곳을 한 줄로 적어 보세요', '먹은 것, 느낀 점도 좋아요'];
 
 /** 수정 중인 메모지: 입력칸 + 왼쪽 [지우기](한 번 더 확인) + 오른쪽 [취소][저장] */
 function EditRow({ memo, onCancel, onSave, onDelete }: { memo: Memo; onCancel: () => void; onSave: (text: string) => Promise<void>; onDelete: () => Promise<void> }) {
