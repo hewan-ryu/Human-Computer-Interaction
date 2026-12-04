@@ -1,10 +1,10 @@
 /* 글쓰기 대화 (DESIGN.md 5-5). 값은 design/Write.dc.html 그대로 */
 
 .main { flex: 1; min-height: 0; display: flex; letter-spacing: -0.02em; }
-.center { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; font-size: 14px; color: var(--muted); }
+.center { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; font-size: 14.5px; color: var(--muted); }
 .ghost {
   height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink-2);
-  font-size: 13px; font-weight: 600; display: inline-flex; align-items: center;
+  font-size: 14.5px; font-weight: 600; display: inline-flex; align-items: center;
 }
 
 /* ---------------------------------------------------------------- 왼쪽: 글 */
@@ -25,7 +25,7 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line);
 }
-.author { font-size: 14px; color: var(--muted); }
+.author { font-size: 14.5px; color: var(--muted); }
 
 
 .blocks { display: flex; flex-direction: column; }
@@ -66,23 +66,23 @@
 /* 하단 바 */
 .footer { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 14px 56px; border-top: 1px solid var(--line); }
 .footerSpace { flex: 1; }
-.saved { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.saved { display: flex; align-items: center; gap: 6px; font-size: 14.5px; color: var(--muted); }
 .saveBtn {
   display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px;
-  border: 1px solid var(--line-input); background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 600;
+  border: 1px solid var(--line-input); background: var(--bg); color: var(--ink); font-size: 14.5px; font-weight: 600;
   transition: border-color 0.25s, box-shadow 0.25s;
 }
 .saveBtn:hover:not(:disabled) { border-color: var(--green-focus); box-shadow: var(--ring), 0 0 24px rgba(124, 203, 134, 0.25); }
 .saveBtn:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
 .savedDot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage-2); }
 .meterWrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; }
-.meter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); cursor: help; }
+.meter { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--ink-2); cursor: help; }
 .meter b { font-weight: 600; }
 .meterBar { display: flex; gap: 3px; }
 .meterBar span { width: 22px; height: 6px; border-radius: 3px; background: #e5e8eb; }
 .meterBar span.meterOn { background: var(--green); }
-.meterSuggest { font-size: 12px; color: var(--muted); text-align: right; max-width: 320px; }
-.doneBtn { border: 0; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; }
+.meterSuggest { font-size: 14.5px; color: var(--muted); text-align: right; max-width: 320px; }
+.doneBtn { border: 0; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14.5px; font-weight: 600; }
 .doneBtn:disabled { background: var(--disabled); color: var(--disabled-ink); }
 
 /* ---------------------------------------------------------------- 가운데 손잡이 */
@@ -109,13 +109,13 @@
 .chatHeadLeft { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .avatar {
   width: 34px; height: 34px; border-radius: 12px; background: var(--sage-2); color: var(--bg);
-  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 700;
 }
 .chatName { display: flex; flex-direction: column; }
 .chatName strong { font-size: 16px; font-weight: 700; }
-.statusPaused { font-size: 12px; color: var(--muted); }
+.statusPaused { font-size: 14.5px; color: var(--muted); }
 .pill {
-  border: 1px solid #e5e8eb; padding: 8px 14px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 600; color: var(--ink-2);
+  border: 1px solid #e5e8eb; padding: 8px 14px; border-radius: 999px; background: var(--bg); font-size: 14.5px; font-weight: 600; color: var(--ink-2);
 }
 .pill:hover:not(:disabled) { background: var(--hover); }
 .pill:disabled { opacity: 0.4; }
@@ -124,7 +124,7 @@
 
 /* 내 말풍선 */
 .userWrap { align-self: flex-end; max-width: 80%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.userTag { font-size: 11px; color: var(--muted); }
+.userTag { font-size: 14.5px; color: var(--muted); }
 .userBubble {
   padding: 12px 16px; border-radius: 18px 4px 18px 18px; background: var(--green-soft); font-size: 15px; line-height: 1.6;
   white-space: pre-wrap; word-break: break-word;
@@ -133,8 +133,8 @@
 /* Bloex 말풍선 */
 .bot { align-self: flex-start; max-width: 86%; display: flex; flex-direction: column; }
 .botLast { composes: bot; max-width: 92%; }
-.botName { font-size: 12px; font-weight: 600; color: var(--green-ink); margin-bottom: 6px; }
-.lead { margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.botName { font-size: 14.5px; font-weight: 600; color: var(--green-ink); margin-bottom: 6px; }
+.lead { margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
 .bubble {
   margin: 0; padding: 14px 16px; border-radius: 4px 18px 18px 18px; background: var(--bg); font-size: 15px; line-height: 1.6;
   white-space: pre-wrap; display: flex; flex-direction: column; gap: 8px;
@@ -142,15 +142,15 @@
 .cardLast { composes: bubble; padding: 16px; border: 1.5px solid var(--sage); }
 .card { composes: bubble; }
 .cardText { margin: 0; font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
-.cardSub { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
-.reason { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--green-faint); font-size: 13px; line-height: 1.6; color: var(--green-ink); }
+.cardSub { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.reason { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--green-faint); font-size: 14.5px; line-height: 1.6; color: var(--green-ink); }
 .cardBtns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
-.mini { border: 0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--line); color: var(--ink-2); }
+.mini { border: 0; padding: 6px 12px; border-radius: 999px; font-size: 14.5px; font-weight: 600; background: var(--line); color: var(--ink-2); }
 .mini:disabled { opacity: 0.4; }
 .miniOn { composes: mini; background: var(--ink); color: var(--bg); }
 
 /* 진행 표시: "읽는 중 → 글에 반영하는 중" (이 화면의 유일한 애니메이션) */
-.progress { align-self: flex-start; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.progress { align-self: flex-start; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; color: var(--muted); }
 .steps { display: flex; align-items: center; gap: 0 14px; flex-wrap: wrap; }
 .step { display: inline-flex; align-items: center; gap: 6px; }
 .stepDot { margin-right: 8px; }
@@ -158,26 +158,26 @@
   width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-input); border-top-color: var(--ink);
   animation: spin 0.8s linear infinite;
 }
-.slow { font-size: 12px; color: var(--muted); }
+.slow { font-size: 14.5px; color: var(--muted); }
 
 /* 결과 카드 */
 .result {
   align-self: flex-start; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px;
-  background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2);
+  background: var(--bg); border: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2);
 }
-.linkBtn { border: 0; background: transparent; padding: 0; font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.linkBtn { border: 0; background: transparent; padding: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .linkBtn:disabled { opacity: 0.4; }
 
 .failure {
   align-self: flex-start; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px;
-  background: var(--bg); border: 1px solid var(--danger); font-size: 13px; color: var(--danger);
+  background: var(--bg); border: 1px solid var(--danger); font-size: 14.5px; color: var(--danger);
 }
 
 /* ---------------------------------------------------------------- 입력 영역 */
 .composer { padding: 14px 20px 18px; background: transparent; display: flex; flex-direction: column; gap: 10px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .chip {
-  border: 1px solid #e5e8eb; padding: 6px 12px; border-radius: 999px; background: var(--bg); font-size: 13px; color: var(--ink-2);
+  border: 1px solid #e5e8eb; padding: 6px 12px; border-radius: 999px; background: var(--bg); font-size: 14.5px; color: var(--ink-2);
   transition: background 0.2s;
 }
 .chip:hover:not(:disabled) { background: var(--green-soft); }
@@ -187,9 +187,9 @@
   border-radius: 0 10px 10px 0; background: var(--green-faint);
 }
 .quoteBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.quoteLabel { font-size: 12px; font-weight: 600; color: var(--green-ink); }
-.quoteText { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lockNote { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.quoteLabel { font-size: 14.5px; font-weight: 600; color: var(--green-ink); }
+.quoteText { font-size: 14.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lockNote { font-size: 14.5px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
 .iconBtn { border: 0; background: transparent; padding: 2px; color: var(--muted); display: flex; }
 
 .inputBox {
@@ -213,20 +213,20 @@
 .memoList { display: flex; flex-direction: column; margin-top: 4px; border-top: 1px solid var(--line); }
 .memoItem {
   text-align: left; padding: 11px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent;
-  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; line-height: 1.6;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14.5px; line-height: 1.6;
 }
 .memoItem:hover { background: var(--hover); }
 .memoItemOn { composes: memoItem; background: var(--green-soft); }
 .memoItemOn:hover { background: var(--green-soft); }
-.memoItem small { flex-shrink: 0; font-size: 12px; color: var(--muted); }
+.memoItem small { flex-shrink: 0; font-size: 14.5px; color: var(--muted); }
 .idleList { display: flex; flex-direction: column; margin-top: 4px; border-top: 1px solid var(--line); }
 .idleBtn {
   text-align: left; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent;
-  font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  font-size: 14.5px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px;
 }
 .idleBtn:hover { background: var(--hover); }
 .photoIdea {
-  margin-top: 8px; border: 0; padding: 6px 12px; border-radius: 999px; background: var(--fill); font-size: 13px;
+  margin-top: 8px; border: 0; padding: 6px 12px; border-radius: 999px; background: var(--fill); font-size: 14.5px;
   display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2);
 }
 
@@ -269,7 +269,7 @@
 .photoCell:hover .photoRemove, .trayItem:hover .photoRemove, .photoRemove:focus-visible { opacity: 1; }
 .photoUnplace {
   position: absolute; top: 6px; right: 36px; height: 24px; padding: 0 10px; border-radius: 999px; border: 0;
-  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 600; font-family: var(--font);
+  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 14.5px; font-weight: 600; font-family: var(--font);
   opacity: 0; transition: opacity 0.15s; cursor: pointer;
 }
 .photoCell:hover .photoUnplace, .photoUnplace:focus-visible { opacity: 1; }
@@ -280,7 +280,7 @@
 .photoBlock:hover .photoTools, .photoTools:focus-within { opacity: 1; }
 .photoTools button {
   width: 28px; height: 28px; border-radius: 999px; border: 0; background: var(--bg); color: var(--ink); box-shadow: var(--shadow-input);
-  font-size: 14px; font-weight: 700;
+  font-size: 14.5px; font-weight: 700;
 }
 .photoTools button:disabled { opacity: 0.35; }
 .photoLocked {
@@ -289,50 +289,64 @@
 }
 
 .tray { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--font); text-align: left; }
-.trayHint { font-size: 12px; color: var(--muted); }
-.trayLabel { margin: 14px 0 8px; font-size: 12px; color: var(--muted); }
+.trayHint { font-size: 14.5px; color: var(--ink); }
+.trayLabel { margin: 14px 0 8px; font-size: 14.5px; color: var(--ink); }
 .trayGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .trayItem { position: relative; }
 .trayPick { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; overflow: hidden; }
 .trayPick .photoImg, .trayPick .photoLoading { aspect-ratio: 1; object-fit: cover; }
 .trayPick:hover { outline: 2px solid var(--ink); }
+/* 글에 들어간 사진: 누를 수 없고(글 속 사진에서 옮기거나 뺀다), 오른쪽 위 초록 ✓ */
+span.trayPick { cursor: default; }
+span.trayPick:hover { outline: none; }
+.trayPlaced {
+  position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--green); color: #fff; pointer-events: none;
+}
 .trayExcluded { opacity: 0.4; }
 .trayExcluded:hover { opacity: 1; }
-.trayError { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #fdf1ef; font-size: 12px; line-height: 1.6; }
-.linkBtn { border: 0; background: none; padding: 0; margin-top: 4px; font-size: 12px; text-decoration: underline; color: var(--muted); }
+.trayError { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #fdf1ef; font-size: 14.5px; line-height: 1.6; }
+.linkBtn { border: 0; background: none; padding: 0; margin-top: 4px; font-size: 14.5px; text-decoration: underline; color: var(--muted); }
 .photoFlags { position: absolute; left: 4px; bottom: 4px; right: 4px; display: flex; flex-wrap: wrap; gap: 2px; pointer-events: none; }
-.photoFlags span { padding: 0 4px; border-radius: 3px; background: rgba(160, 50, 30, 0.85); color: #fff; font-size: 10px; line-height: 15px; font-family: var(--font); }
+.photoFlags span { padding: 0 4px; border-radius: 3px; background: rgba(160, 50, 30, 0.85); color: #fff; font-size: 14.5px; line-height: 20px; font-family: var(--font); }
 .photoAltBtn {
   position: absolute; right: 6px; bottom: 6px; padding: 3px 8px; border: 0; border-radius: 12px;
-  background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 12px; font-family: var(--font);
+  background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 14.5px; font-family: var(--font);
 }
 .photoAlts { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 6px; }
 .trayCount {
   position: absolute; right: 4px; bottom: 4px; padding: 0 6px; border-radius: 10px; background: rgba(0, 0, 0, 0.6);
-  color: #fff; font-size: 11px; pointer-events: none;
+  color: #fff; font-size: 14.5px; pointer-events: none;
 }
 .photoAuto {
-  padding: 4px 8px; border-radius: 6px; background: var(--green-soft); color: var(--ink); font-size: 11px;
+  padding: 4px 8px; border-radius: 6px; background: var(--green-soft); color: var(--ink); font-size: 14.5px;
 }
 .trayLabelRow { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
 .trayLabelRow .trayLabel { margin: 0; }
 /* 사진 패널 [Bloex가 자리 찾아 넣기]: 밑줄 없는 차콜 글씨 */
-.trayLabelRow .linkBtn { margin-top: 0; padding: 6px 12px; border-radius: 8px; background: var(--fill); font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; cursor: pointer; transition: filter 0.15s; }
+.trayLabelRow .linkBtn { margin-top: 0; padding: 6px 12px; border-radius: 8px; background: var(--fill); font-size: 14.5px; font-weight: 600; color: var(--ink); text-decoration: none; cursor: pointer; transition: filter 0.15s; }
 .trayLabelRow .linkBtn:hover:not(:disabled) { filter: brightness(0.95); }
+/* 사진 올리기: '글에 들어간 사진' 옆 카메라 버튼 */
+.trayCamera {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px;
+  background: var(--fill); color: var(--ink); cursor: pointer; transition: filter 0.15s;
+}
+.trayCamera:hover:not(:disabled) { filter: brightness(0.95); }
+.trayCamera:disabled { opacity: 0.5; cursor: default; }
 
 /* 글 완성 뒤 남은 사진 질문 (Photos.tsx PhotoQuestionCard) */
 .photoQList { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.photoQHead { margin: 0; font-size: 13px; color: var(--muted); }
+.photoQHead { margin: 0; font-size: 14.5px; color: var(--muted); }
 .photoQ { display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
 .photoQ[aria-busy='true'] { opacity: 0.6; }
 .photoQThumb { flex: 0 0 84px; }
 .photoQThumb .photoImg, .photoQThumb .photoLoading { aspect-ratio: 1; object-fit: cover; }
 .photoQBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.photoQText { margin: 0; font-size: 14px; line-height: 1.6; }
-.photoQReason { margin: 0; font-size: 12px; color: var(--muted); }
+.photoQText { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.photoQReason { margin: 0; font-size: 14.5px; color: var(--muted); }
 .photoQOptions { display: flex; flex-wrap: wrap; gap: 6px; }
 .photoQInput { display: flex; gap: 6px; align-items: center; }
-.photoQInput input { flex: 1; min-width: 0; height: 34px; padding: 0 14px; border: 1px solid var(--line-input); border-radius: 999px; font-size: 13px; }
+.photoQInput input { flex: 1; min-width: 0; height: 34px; padding: 0 14px; border: 1px solid var(--line-input); border-radius: 999px; font-size: 14.5px; }
 
 /* 모듈 안 이름이라 여기서 정의해야 돈다 (global.css의 spin은 모듈에서 안 보인다) */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -347,24 +361,24 @@
 .photoToggle:hover { color: var(--green-ink); border-color: var(--green-focus); box-shadow: var(--ring); }
 .photoToggleOn { composes: photoToggle; color: var(--green-ink); border-color: var(--green-focus); background: var(--green-faint); }
 .photoBadge {
-  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-  background: var(--green); color: var(--bg); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+  position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+  background: var(--green); color: var(--bg); font-size: 14.5px; font-weight: 700; line-height: 22px; text-align: center;
 }
 .photoPanel {
-  position: absolute; z-index: 5; left: 40px; bottom: 80px; width: min(560px, calc(100% - 80px)); max-height: min(240px, 40%);
+  position: absolute; z-index: 5; left: 40px; bottom: 80px; width: min(680px, calc(100% - 80px)); max-height: min(340px, 55%);
   display: flex; flex-direction: column; border-radius: 18px; border: 1px solid var(--line); background: var(--bg);
   box-shadow: 0 18px 48px rgba(24, 24, 27, 0.14); animation: panelUp 0.18s ease-out;
 }
-.photoPanelHead { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px 18px; font-size: 14px; }
+.photoPanelHead { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px 18px; font-size: 14.5px; }
 .photoPanelBody { min-height: 0; overflow-y: auto; padding: 0 18px 16px; }
 .photoPanelBody .tray { margin-top: 0; padding-top: 0; border-top: 0; }
 /* 패널 안에서는 사진을 작게 한 줄로 늘어놓고 옆으로 넘긴다 → 글을 덜 가린다 */
 .photoPanelBody .trayGrid {
-  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 60px; gap: 6px;
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76px; gap: 8px;
   overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin;
 }
 .photoPanelBody .trayLabel, .photoPanelBody .trayLabelRow { margin: 8px 0 6px; }
 .photoPanelBody .trayPick { border-radius: 10px; }
 .photoPanelBody .photoFlags { left: 2px; bottom: 2px; right: 2px; gap: 1px; }
-.photoPanelBody .photoFlags span { padding: 0 3px; font-size: 9px; line-height: 13px; }
+.photoPanelBody .photoFlags span { padding: 0 3px; font-size: 14.5px; line-height: 20px; }
 @keyframes panelUp { from { opacity: 0; transform: translateY(8px); } }

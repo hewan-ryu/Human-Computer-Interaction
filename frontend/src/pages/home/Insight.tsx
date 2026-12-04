@@ -208,7 +208,7 @@ function Donut({ slices, pctOf, ariaLabel, isOpenable = () => false, onOpen }: D
     const right = Math.cos(a.mid) >= 0;
     const [x1, y1] = at(RO + 3, a.mid);
     const [x2, y2] = at(RO + 16, a.mid);
-    return { ...a, right, x1, y1, x2, y: y2 };
+    return { ...a, right, x1, y1, x2, y2, y: y2 };
   });
   for (const side of [true, false]) {
     const xs = placed.filter((p) => p.right === side).sort((p, q) => p.y - q.y);
@@ -216,6 +216,11 @@ function Donut({ slices, pctOf, ariaLabel, isOpenable = () => false, onOpen }: D
     const over = xs.length ? xs[xs.length - 1].y - (CY + 130) : 0;
     if (over > 0) xs.forEach((p) => (p.y -= over));
     for (let k = xs.length - 2; k >= 0; k--) xs[k].y = Math.min(xs[k].y, xs[k + 1].y - GAP);
+    // 한쪽으로만 밀면 작은 조각이 몰린 곳의 선이 서로 엇갈린다: 묶음 전체를 조각 높이 쪽으로 가운데 맞춤
+    if (!xs.length) continue;
+    let shift = xs.reduce((acc, p) => acc + (p.y2 - p.y), 0) / xs.length;
+    shift = Math.min(Math.max(shift, 20 - xs[0].y), CY + 130 - xs[xs.length - 1].y);
+    xs.forEach((p) => (p.y += shift));
   }
   const press = (name: string) => isOpenable(name) && onOpen?.();
 
@@ -237,6 +242,8 @@ function Donut({ slices, pctOf, ariaLabel, isOpenable = () => false, onOpen }: D
       ))}
       {placed.map((p) => {
         const lx = p.right ? CX + RO + 34 : CX - RO - 34;
+        // 선은 조각에서 꺾이는 점까지 곧게, 거기서 한 번만 꺾어 라벨로. 꺾이는 점을 한쪽 세로줄에 모아 이웃 선과 엇갈리지 않게 한다
+        const ex = p.right ? Math.max(p.x2, lx - 14) : Math.min(p.x2, lx + 14);
         const on = hover === p.s.name;
         const openable = isOpenable(p.s.name);
         return (
@@ -252,7 +259,7 @@ function Donut({ slices, pctOf, ariaLabel, isOpenable = () => false, onOpen }: D
             aria-label={openable ? t('{name} 자세히 보기', { name: label(p.s.name) }) : undefined}
             onKeyDown={(e) => openable && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), press(p.s.name))}
           >
-            <polyline points={`${p.x1},${p.y1} ${p.x2},${p.y} ${lx + (p.right ? -4 : 4)},${p.y}`} className={styles.leader} />
+            <polyline points={`${p.x1},${p.y1} ${ex},${p.y} ${lx + (p.right ? -4 : 4)},${p.y}`} className={styles.leader} />
             <text x={lx} y={p.y - 2} textAnchor={p.right ? 'start' : 'end'} className={on ? styles.calloutNameOn : styles.calloutName}>
               {label(p.s.name)}
             </text>
@@ -494,7 +501,7 @@ function Lifecycle() {
   const grid = ticks.map((d) => <span key={d} className={styles.tlGrid} style={{ left: `${at(d)}%` }} aria-hidden="true" />);
 
   return (
-    <article className={styles.box} data-reveal="">
+    <article className={`${styles.box} ${styles.tlBox}`} data-reveal="">
       <div className={styles.infoHead}>
         <h3 className={styles.boxTitle}>{t('생명주기 타임라인')}</h3>
         <HowToRead

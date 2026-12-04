@@ -1,24 +1,41 @@
-.panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-top: 1px solid var(--line); min-width: 0; }
+.panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; } /* 완성 화면에 바로 펼쳐 둔다 (토글 상자 없이) */
 .panel p { margin: 0; }
-.heading { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.hint { font-size: 13px; line-height: 1.65; color: var(--muted); }
-.refresh { height: 32px; font-size: 12px; }
-.status { padding: 10px 12px; border-radius: 10px; background: var(--green-faint); color: var(--green-ink); font-size: 13px; line-height: 1.6; }
+.heading { display: flex; align-items: center; gap: 6px; }
+.headTitle { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.hint { font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+.refresh {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: transparent;
+  color: var(--ink-2); cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.refresh:hover:not(:disabled) { background: var(--fill); color: var(--ink); }
+.refresh:disabled { opacity: 0.4; cursor: default; }
+/* 추천을 만드는 동안 동기화 아이콘이 돈다 */
+.spinning { opacity: 1 !important; }
+.spinning svg { animation: titleSpin 1s linear infinite; }
+@keyframes titleSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinning svg { animation: none; } }
+.status { padding: 10px 12px; border-radius: 10px; background: var(--green-faint); color: var(--green-ink); font-size: 14.5px; line-height: 1.6; }
 .options { display: flex; flex-direction: column; gap: 8px; }
 .options:empty { display: none; }
 .option {
   display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 12px;
-  border: 1px solid var(--line-input); border-radius: 12px; background: var(--bg); color: var(--ink-2);
-  text-align: left; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; transition: background .15s, border-color .15s;
+  border: 1px solid var(--line-input); border-radius: 12px; background: var(--bg); color: var(--ink);
+  text-align: left; font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
-.option:hover { background: var(--hover); border-color: var(--sage-2); }
-.optionMark { display: inline-flex; flex: 0 0 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--fill); color: var(--muted); font-size: 11px; font-weight: 600; }
+/* 마우스를 올리면 초록 빛 (분석 박스와 같은 규칙) + 아래에서 은은하게 번지는 연두 */
+.option:hover, .option:focus-visible {
+  outline: none; border-color: var(--green-focus); box-shadow: var(--ring), 0 0 24px rgba(124, 203, 134, 0.18);
+  background: linear-gradient(to bottom, var(--bg), var(--green-faint));
+}
+.optionMark { display: inline-flex; flex: 0 0 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; background: var(--fill); color: var(--muted); font-size: 14.5px; font-weight: 600; }
 .selected { composes: option; border-color: var(--sage-2); background: var(--green-faint); color: var(--green-ink); }
 .selected .optionMark { background: var(--green-soft); color: var(--green-ink); }
 .fieldGroup { display: flex; flex-direction: column; gap: 8px; }
-.label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.input { min-width: 0; height: 42px; padding: 0 16px; font-size: 14px; }
-.actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.confirmed { display: flex; flex-direction: column; gap: 5px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; color: var(--ink-2); }
-.confirmedLabel { display: flex; align-items: center; gap: 5px; color: var(--green); font-weight: 600; }
+.label { font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+/* 제목 입력: 홈 입력창(ui.pillForm)보다 한 단계 작게. form을 붙여 공통 스타일보다 앞서게 */
+form.titleForm { padding: 5px 5px 5px 18px; box-shadow: none; }
+form.titleForm:focus-within { box-shadow: var(--ring); }
+.titleForm input { padding: 9px 0; font-size: 15.5px; }
+.titleForm button { height: 38px; padding: 0 16px; font-size: 14.5px; }
 .error { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }

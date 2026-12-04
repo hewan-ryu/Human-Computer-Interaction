@@ -239,6 +239,7 @@ export function ArticlePane(p: Props) {
               errors={p.photoErrors}
               onDismissErrors={p.onDismissPhotoErrors}
               onUpload={p.onUploadPhotos}
+              onPickFiles={() => fileInput.current?.click()}
               onInsert={(id) => p.onInsertPhoto(id, selectedText ? selectedText.id : null)}
               onExclude={p.onExcludePhoto}
               onDragPhoto={(e, id) => startDrag(e, { kind: 'photo', id })}
@@ -249,9 +250,6 @@ export function ArticlePane(p: Props) {
                 {p.uploading ? t('사진 올리는 중…') : p.photos.length > 0 ? t('올린 사진은 모두 글에 들어가 있어요') : t('아직 올린 사진이 없어요')}
               </p>
             )}
-            <button type="button" className={styles.linkBtn} disabled={p.uploading} onClick={() => fileInput.current?.click()}>
-              {p.uploading ? t('올리는 중…') : t('사진 올리기')}
-            </button>
             <input
               ref={fileInput}
               type="file"

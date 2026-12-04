@@ -1,7 +1,7 @@
 /**
  * 내 글 목록. 백엔드 목록에는 제목과 날짜만 있어서 글마다 내용을 따로 불러온다 (BACKEND_TODO.md).
  * 아직 아무 이야기도 안 한 빈 글은 목록에 보이지 않는다.
- * 쓰다 만 글은 [임시저장]을 누른 글만 보인다 (서버에는 다 남아 있다). 날짜도 임시저장한 때.
+ * 임시저장 글은 [임시저장]을 누른 글만 보인다 (서버에는 다 남아 있다). 날짜도 임시저장한 때.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { materialLevel, type Material } from '../api/convert';

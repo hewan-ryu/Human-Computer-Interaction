@@ -129,6 +129,8 @@ export type CoverPick = {
   reason: string;
   alternatives: string[];
   chosen_by: 'bloex' | 'user';
+  /** Bloex가 추천한 사진 (사용자가 바꿔도 남는다. 예전 응답에는 없음) */
+  recommended_id?: string;
 };
 
 export type PhotoQuestion = {

@@ -340,6 +340,18 @@ def load_session(user_id: int, session_id: str) -> str | None:
     return r["state"] if r else None
 
 
+def delete_session(user_id: int, session_id: str) -> bool:
+    """글 하나와 그 글의 사진(DB 행 + 파일)을 지운다. 내 글이 아니거나 없으면 False."""
+    with connect() as c:
+        n = c.execute("DELETE FROM writing_sessions WHERE id = ? AND user_id = ?", (session_id, user_id)).rowcount
+        if not n:
+            return False
+        c.execute("DELETE FROM photos WHERE user_id = ? AND session_id = ?", (user_id, session_id))
+    import shutil
+    shutil.rmtree(PHOTO_DIR / str(user_id) / session_id, ignore_errors=True)
+    return True
+
+
 def list_sessions(user_id: int) -> list[dict]:
     with connect() as c:
         rows = c.execute("SELECT id, state, created_at, updated_at FROM writing_sessions WHERE user_id = ?"

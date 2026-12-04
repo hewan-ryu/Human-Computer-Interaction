@@ -19,7 +19,7 @@
     PUT  /api/profile/features  {summary, voice{..}, layout{..}}  말투·구조 직접 고치기 (보낸 항목만)
     GET/POST /api/memos,  PUT/DELETE /api/memos/{id}   (PUT {text}: 메모 고치기, 처음 쓴 날은 그대로)
     GET/POST /api/sessions                                    작성 세션 목록 / 새 글 (memo_id로 메모에서 시작)
-    GET  /api/sessions/{id}
+    GET/DELETE /api/sessions/{id}                             글 하나 보기 / 지우기 (사진도 함께)
     POST /api/sessions/{id}/messages   {message, stop, skip, include}  답변 → 다음 질문 (include=false: 반영 없이 넘어가기)
                                        글 수정 부탁("○○ 아래로 옮겨줘")이면 글만 고치고 같은 질문 (응답에 edited: true)
     POST /api/sessions/{id}/draft                             실시간 글 갱신 (질문이 끝났으면 최종 완성). 글만 바로 돌려준다
@@ -311,6 +311,14 @@ def new_session(req: NewSessionRequest, user: dict = Depends(current_user)):
 @app.get("/api/sessions/{session_id}")
 def get_session(session_id: str, user: dict = Depends(current_user)):
     return {"state": _load(user, session_id).public_view()}
+
+
+@app.delete("/api/sessions/{session_id}")
+def delete_session(session_id: str, user: dict = Depends(current_user)):
+    with session_lock(session_id):
+        if not storage.delete_session(user["id"], session_id):
+            raise HTTPException(404, "글을 찾을 수 없어요.")
+    return {"ok": True}
 
 
 def _commit_loop(user: dict, working: SessionState) -> SessionState:
@@ -627,7 +635,9 @@ def answer_photo_question(session_id: str, photo_id: str, req: PhotoAnswerReques
 def recommend_cover(session_id: str, user: dict = Depends(current_user)):
     """대표 사진 추천. 글·사진이 그대로면 저장된 추천을, 사용자가 고른 사진이 글에 있으면 그 사진을 그대로 돌려준다."""
     snapshot = _load(user, session_id)
-    if cover_photo.still_valid(snapshot.cover, snapshot.article):
+    valid = cover_photo.still_valid(snapshot.cover, snapshot.article)
+    # 직접 고른 사진은 그대로 두되, Bloex 추천을 모르는 예전 데이터면 추천만 새로 구해 기억해 둔다
+    if valid and cover_photo.recommended(snapshot.cover)[0]:
         return {"state": snapshot.public_view()}
     photos = photo_service.photos_view(user["id"], session_id, captioning=True)["photos"]
     pick = cover_photo.recommend(photos, snapshot.article, complete_json)
@@ -635,6 +645,11 @@ def recommend_cover(session_id: str, user: dict = Depends(current_user)):
         latest = _load(user, session_id)
         if not cover_photo.still_valid(latest.cover, latest.article):   # 그사이 사용자가 고르지 않았으면
             latest.cover = pick
+            _save(user, latest)
+        elif pick and latest.cover and not cover_photo.recommended(latest.cover)[0]:
+            latest.cover.recommended_id, latest.cover.recommended_reason = pick.recommended_id, pick.recommended_reason
+            if latest.cover.photo_id == pick.recommended_id and not latest.cover.reason:
+                latest.cover.reason = pick.recommended_reason
             _save(user, latest)
     return {"state": latest.public_view()}
 
@@ -652,8 +667,11 @@ def choose_cover(session_id: str, req: CoverRequest, user: dict = Depends(curren
             raise HTTPException(400, "글에 들어간 사진만 대표 사진으로 고를 수 있어요.")
         prev = latest.cover
         alts = [i for i in ([prev.photo_id, *prev.alternatives] if prev else []) if i != req.photo_id]
-        latest.cover = CoverPick(photo_id=req.photo_id, reason=prev.reason if prev and prev.photo_id == req.photo_id else "",
+        rec_id, rec_reason = cover_photo.recommended(prev)   # Bloex 추천은 바꿔도 기억한다
+        reason = prev.reason if prev and prev.photo_id == req.photo_id else rec_reason if req.photo_id == rec_id else ""
+        latest.cover = CoverPick(photo_id=req.photo_id, reason=reason,
                                  alternatives=alts[:cover_photo.MAX_ALTERNATIVES], chosen_by="user",
+                                 recommended_id=rec_id, recommended_reason=rec_reason,
                                  text_hash=latest.article.text_hash(), placed=latest.article.placed_image_ids())
         _save(user, latest)
     return {"state": latest.public_view()}

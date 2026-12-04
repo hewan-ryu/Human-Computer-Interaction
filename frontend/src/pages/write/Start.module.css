@@ -1,19 +1,25 @@
 /* 글쓰기 시작: 이어 쓰기 바 + 시작 방법 카드 3개 */
-.column { gap: 20px; }
+/* 제목 · 이어 쓰기 · 카드 묶음: 화면 가운데(살짝 위). 제목은 가운데 정렬, 홈 화면 큰 멘트와 같은 크기 */
+.column { gap: 24px; min-height: 100%; justify-content: center; padding-bottom: max(80px, 14vh); }
+.hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-bottom: 8px; }
+.hero h1 { font-size: 46px; line-height: 1.3; }
+.heroSub { margin: 0; font-size: 15px; color: var(--ink-2); }
+@media (max-width: 760px) { .hero h1 { font-size: 32px; } }
+@media (max-width: 760px) { .column { justify-content: flex-start; padding-bottom: 96px; } }
 
 /* 이어서 쓸래요: 연한 초록 바 한 줄 */
 .resume {
   display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 22px 12px 12px; border-radius: 16px;
-  background: var(--green-faint); font-size: 14px; color: var(--ink); transition: background 0.15s;
+  background: var(--green-faint); font-size: 14.5px; color: var(--ink); transition: background 0.15s;
 }
 .resume:hover { background: #ebf2e8; }
 .resume b { flex-shrink: 0; font-weight: 700; }
 .resumeIcon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: var(--bg); display: flex; align-items: center; justify-content: center; }
-.resumeTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+.resumeTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; color: var(--muted); }
 .resume > svg { flex-shrink: 0; transition: transform 0.15s; }
 .resume:hover > svg { transform: translateX(3px); }
 
-/* 시작 방법 카드 */
+/* 시작 방법 카드 (크기는 그대로): 위에 아이콘 · 화살표, 아래에 제목 · 설명 */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .card {
   display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 260px; padding: 28px 28px 24px;
@@ -25,15 +31,14 @@
 .cardOff:hover { border-color: var(--line); box-shadow: 0 6px 24px rgba(24, 24, 27, 0.04); transform: none; }
 
 .icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-.toneGreen { background: #edf1e8; color: var(--green-ink); }
-.toneSand { background: #f4ece2; color: #7a5a3a; }
-.toneLilac { background: #ecebf4; color: #4f4a6e; }
+.toneGreen, .toneSand, .toneLilac { background: var(--fill); color: var(--ink); } /* 아이콘 칸은 모두 같은 회색 */
 
+.cardTop { display: flex; align-items: center; justify-content: space-between; }
+.cardTop > svg { flex-shrink: 0; color: var(--ink); transition: transform 0.15s; }
+.card:hover .cardTop > svg { transform: translateX(3px); }
 .cardBottom { display: flex; flex-direction: column; gap: 10px; }
 .cardBottom b { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
-.cardText { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
-.cardText svg { flex-shrink: 0; color: var(--ink); transition: transform 0.15s; }
-.card:hover .cardText svg { transform: translateX(3px); }
+.cardText { font-size: 14.5px; line-height: 1.6; color: var(--muted); }
 
 @media (max-width: 900px) {
   .cards { grid-template-columns: 1fr; }

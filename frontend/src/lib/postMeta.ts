@@ -42,7 +42,7 @@ export type SavedMark = { at: string; sig: string };
 export const savedMarks = (user: string) => readJSON<Record<string, SavedMark>>(`saved:${user}`, {});
 export const markSaved = (user: string, id: string, sig: string) => {
   writeJSON(`saved:${user}`, { ...savedMarks(user), [id]: { at: new Date().toISOString(), sig } });
-  window.dispatchEvent(new Event('drafts-change')); // 사이드바 '쓰다 만 글'을 바로 고친다
+  window.dispatchEvent(new Event('drafts-change')); // 사이드바 '임시저장 글'을 바로 고친다
 };
 
 /** 글 모양 요약: 제목 + 문단(글자·잠금·사진) + 대화 수. 같으면 저장한 그대로다. */
@@ -51,4 +51,14 @@ export function articleSig(article: { title: string; blocks: { text: string; loc
   let h = 0;
   for (let i = 0; i < raw.length; i++) h = (Math.imul(31, h) + raw.charCodeAt(i)) | 0;
   return `${raw.length}:${h}`;
+}
+
+/** 지운 글의 표시(완성 · 임시저장 · 시작 방식 · 메모 연결)를 이 브라우저에서도 지운다 */
+export function forgetPost(user: string, id: string) {
+  removeFrom(`done:${user}`, id);
+  const { [id]: _saved, ...saved } = savedMarks(user);
+  writeJSON(`saved:${user}`, saved);
+  writeJSON(`start:${user}:${id}`, null);
+  writeJSON(`memo-post:${user}`, Object.fromEntries(Object.entries(memoPostIds(user)).filter(([, postId]) => postId !== id)));
+  window.dispatchEvent(new Event('drafts-change'));
 }

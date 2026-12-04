@@ -48,7 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(r.token); setUser(r.user); setEntry(r.entry);
   }, []);
   const value = useMemo<AuthValue>(() => ({
-    user, entry, ready, restoreError, restore, guest: entry?.source === 'default', accept, updateEntry,
+    // 게스트 = 블로그 ID 없이 들어온 사람. ID를 넣었지만 글이 부족해 기본 문체를 고른 사람은 게스트가 아니다
+    user, entry, ready, restoreError, restore, guest: entry?.source === 'default' && !entry.blog_id && !user?.blog_url, accept, updateEntry,
     logout: async () => { try { await authApi.logout(); } finally { clear(); } },
   }), [user, entry, ready, restoreError, restore, accept, clear]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

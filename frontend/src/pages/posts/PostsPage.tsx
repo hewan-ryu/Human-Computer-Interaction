@@ -1,17 +1,20 @@
 /**
  * 내 글 (DESIGN.md 5-8). 연한 세이지 판 하나 안에 두 묶음.
- * 쓰다 만 글 = 흰 둥근 줄(제목 · 저장 시점 · [이어 쓰기 →])
+ * 임시저장 글 = 흰 둥근 줄(제목 · 저장 시점 · [이어 쓰기 →])
  * 완성한 글 = 흰 판 하나에 구분선으로 나눈 줄(제목 · 첫 두 줄 · 날짜, 오른쪽 사진). 사진이 없으면 파스텔 빈 칸.
  */
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { deleteSession } from '../../api/sessions';
 import { isImageBlock } from '../../api/types';
 import { Feature } from '../../components/Feature';
 import { Icon } from '../../components/Icon';
+import { ConfirmPanel } from '../../components/Panel';
 import { useAuth } from '../../lib/auth';
 import { copyForNaver } from '../../lib/copy';
 import { savedAgo, shortDate } from '../../lib/date';
 import { usePhotoUrl } from '../../lib/photoUrl';
+import { forgetPost } from '../../lib/postMeta';
 import { usePosts, type PostSummary } from '../../lib/posts';
 import ui from '../../components/ui.module.css';
 import styles from './Posts.module.css';
@@ -21,14 +24,36 @@ const TONES = [styles.tone0, styles.tone1, styles.tone2, styles.tone3];
 
 export function PostsPage() {
   const { user } = useAuth();
-  const { posts, error } = usePosts(String(user?.id ?? ''));
+  const userKey = String(user?.id ?? '');
+  const { posts, error, reload } = usePosts(userKey);
   const drafts = (posts ?? []).filter((p) => p.status === 'draft');
   const done = (posts ?? []).filter((p) => p.status === 'done');
+  const [toDelete, setToDelete] = useState<PostSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteSession(toDelete.id);
+      forgetPost(userKey, toDelete.id);
+      setToDelete(null);
+      await reload();
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : t('글을 지우지 못했어요.'));
+      setToDelete(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <main className={ui.page}>
       <div aria-hidden="true" className={ui.blobCorner} />
-      <div className={`${ui.columnWide} ${styles.column}`}>
+      <div aria-hidden="true" className={ui.blobLow} />
+      <div className={`${ui.columnFull} ${styles.column}`}>
         <div className={ui.head}>
           <h1 className={ui.title}>{t('내 글')}</h1>
           <Link to="/write" className={styles.newLink}>
@@ -36,6 +61,7 @@ export function PostsPage() {
           </Link>
         </div>
         {error && <p className={ui.error}>{error}</p>}
+        {deleteError && <p className={ui.error}>{deleteError}</p>}
 
         <div className={styles.panel}>
           {posts === null ? (
@@ -43,7 +69,7 @@ export function PostsPage() {
           ) : posts.length === 0 ? (
             <>
               <div className={styles.first}>
-                <p>{t('Bloex와 쓴 글이 여기에 차곡차곡 모여요. 쓰다 멈춘 글도 저장돼서 언제든 이어 쓸 수 있어요.')}</p>
+                <p>{t('Bloex와 쓴 글이 여기에 차곡차곡 모여요. 임시저장한 글은 언제든 이어 쓸 수 있어요.')}</p>
                 <div className={styles.firstBtns}>
                   <Feature name="sampleTour">
                     <button type="button" className={ui.btnSoft}>
@@ -76,12 +102,12 @@ export function PostsPage() {
             </>
           ) : (
             <>
-              <section className={styles.section} aria-label={t('쓰다 만 글')}>
+              <section className={styles.section} aria-label={t('임시저장 글')}>
                 <h2 className={styles.sectionTitle}>
-                  {t('쓰다 만 글')} {drafts.length}
+                  {t('임시저장 글')} {drafts.length}
                 </h2>
                 {drafts.length === 0 ? (
-                  <p className={styles.none}>{t('쓰다 만 글이 없어요')}</p>
+                  <p className={styles.none}>{t('임시저장 글이 없어요')}</p>
                 ) : (
                   <div className={styles.draftList}>
                     {drafts.map((p) => (
@@ -100,7 +126,7 @@ export function PostsPage() {
                 ) : (
                   <div className={styles.doneList}>
                     {done.map((p, i) => (
-                      <DoneRow key={p.id} post={p} tone={TONES[i % TONES.length]} />
+                      <DoneRow key={p.id} post={p} tone={TONES[i % TONES.length]} onDelete={() => setToDelete(p)} />
                     ))}
                   </div>
                 )}
@@ -109,11 +135,25 @@ export function PostsPage() {
           )}
         </div>
       </div>
+      {toDelete && (
+        <ConfirmPanel
+          title={t('이 글을 지울까요?')}
+          sub={t('"{title}" 글과 사진이 모두 지워지고 되돌릴 수 없어요.', { title: toDelete.title || t('제목 없는 글') })}
+          onCancel={() => !deleting && setToDelete(null)}
+        >
+          <button type="button" className={ui.btnSoft} onClick={() => setToDelete(null)} disabled={deleting}>
+            {t('취소')}
+          </button>
+          <button type="button" className={ui.btnDanger} onClick={confirmDelete} disabled={deleting}>
+            {deleting ? t('지우는 중…') : t('삭제')}
+          </button>
+        </ConfirmPanel>
+      )}
     </main>
   );
 }
 
-/** 쓰다 만 글: 흰 둥근 줄 한 칸 */
+/** 임시저장 글: 흰 둥근 줄 한 칸 */
 function DraftRow({ post }: { post: PostSummary }) {
   return (
     <Link to={`/write/${post.id}`} className={styles.draftRow}>
@@ -127,8 +167,7 @@ function DraftRow({ post }: { post: PostSummary }) {
 }
 
 /** 완성한 글: 제목 · 첫 두 줄 · 날짜, 오른쪽 사진 */
-function DoneRow({ post, tone }: { post: PostSummary; tone: string }) {
-  const [copied, setCopied] = useState(false);
+function DoneRow({ post, tone, onDelete }: { post: PostSummary; tone: string; onDelete: () => void }) {
   const photoId = post.article.blocks.filter(isImageBlock).flatMap((b) => b.image_ids ?? [])[0];
   return (
     <div className={styles.doneRow}>
@@ -137,23 +176,91 @@ function DoneRow({ post, tone }: { post: PostSummary; tone: string }) {
         {post.first && <span className={styles.excerpt}>{post.first}</span>}
         <span className={styles.meta}>{shortDate(post.updatedAt)}</span>
       </Link>
-      <Feature name="copyForNaver">
-        <button
-          type="button"
-          className={styles.copy}
-          onClick={async () => {
-            if (await copyForNaver(post.article)) {
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 2000);
-            }
-          }}
-        >
-          {copied ? t('복사했어요') : t('블로그용 복사')}
-        </button>
-      </Feature>
+      <PostMenu post={post} onDelete={onDelete} />
       <Link to={`/posts/${post.id}`} tabIndex={-1} aria-hidden="true" className={`${styles.thumb} ${tone}`}>
         {photoId ? <Thumb id={photoId} /> : <Icon name="image" size={18} />}
       </Link>
+    </div>
+  );
+}
+
+/** 글 카드의 ⋯ 메뉴: 블로그용 복사 · 삭제. 바깥을 누르거나 Esc면 닫힌다. 위아래 화살표로 항목을 옮긴다. */
+function PostMenu({ post, onDelete }: { post: PostSummary; onDelete: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const title = post.title || t('제목 없는 글');
+
+  const items = () => Array.from(wrap.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])') ?? []);
+  const close = (focusTrigger = true) => {
+    setOpen(false);
+    if (focusTrigger) trigger.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    items()[0]?.focus();
+    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') return e.preventDefault(), close();
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const xs = items();
+    const i = xs.indexOf(document.activeElement as HTMLButtonElement);
+    xs[(i + (e.key === 'ArrowDown' ? 1 : -1) + xs.length) % xs.length]?.focus();
+  };
+
+  const copy = async () => {
+    close();
+    if (await copyForNaver(post.article)) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div ref={wrap} className={`${styles.menuWrap} ${open ? styles.menuOpen : ''}`} onKeyDown={onKey}>
+      <span className={styles.copied} role="status" aria-live="polite">
+        {copied ? t('복사했어요') : ''}
+      </span>
+      <button
+        ref={trigger}
+        type="button"
+        className={styles.more}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        aria-label={t('{title} 메뉴', { title })}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="more" size={18} />
+      </button>
+      {open && (
+        <div id={menuId} role="menu" className={styles.menu}>
+          <Feature name="copyForNaver">
+            <button type="button" role="menuitem" className={styles.menuItem} onClick={copy}>
+              {t('블로그용 복사')}
+            </button>
+          </Feature>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${styles.menuItem} ${styles.menuDanger}`}
+            onClick={() => {
+              close(false);
+              onDelete();
+            }}
+          >
+            {t('삭제')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -44,8 +44,12 @@ export function StartPage() {
   return (
     <main className={ui.page}>
       <div aria-hidden="true" className={ui.blobCorner} />
-      <div className={`${ui.columnWide} ${styles.column}`}>
-        <h1 className={ui.title}>{t('어떻게 시작할까요?')}</h1>
+      <div aria-hidden="true" className={ui.blobLow} />
+      <div className={`${ui.columnFull} ${styles.column}`}>
+        <div className={styles.hero}>
+          <h1 className={ui.title}>{t('어떻게 시작할까요?')}</h1>
+          <p className={styles.heroSub}>{t('하나만 고르면 바로 Bloex와 이야기를 시작해요.')}</p>
+        </div>
 
         {latest && (
           <Link to={`/write/${latest.id}`} className={styles.resume}>
@@ -64,15 +68,16 @@ export function StartPage() {
           {cards.map((c) => {
             const body = (
               <>
-                <span aria-hidden="true" className={`${styles.icon} ${c.tone}`}>
-                  <Icon name={c.icon} size={20} strokeWidth={1.8} />
+                {/* 위: 아이콘(왼쪽) · 화살표(오른쪽), 아래: 제목 · 설명 */}
+                <span className={styles.cardTop}>
+                  <span aria-hidden="true" className={`${styles.icon} ${c.tone}`}>
+                    <Icon name={c.icon} size={20} strokeWidth={1.8} />
+                  </span>
+                  <Icon name="arrow" size={18} />
                 </span>
                 <span className={styles.cardBottom}>
                   <b>{t(c.title)}</b>
-                  <span className={styles.cardText}>
-                    <span>{c.text}</span>
-                    <Icon name="arrow" size={18} />
-                  </span>
+                  <span className={styles.cardText}>{c.text}</span>
                 </span>
               </>
             );

@@ -1,9 +1,14 @@
 .feedback { display: flex; flex-direction: column; gap: 14px; line-height: 1.7; }
-.feedback h3 { font-size: 15px; margin: 0 0 10px; }
-.feedback h4 { font-size: 13px; margin: 12px 0 4px; }
+.feedback h3 { font-size: 16.5px; margin: 0 0 10px; }
+.feedback h4 { font-size: 14.5px; margin: 12px 0 4px; }
 .feedback p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.strengths { padding: 16px; border-radius: 10px; background: var(--green-faint); }
-.improvement { padding: 16px; border: 1px solid var(--line2); border-radius: 10px; background: var(--white); }
-.feedback dl { margin: 8px 0 0; }
-.feedback dt { font-weight: 600; }
-.feedback dd { margin: 0 0 6px; }
+/* 평가 박스 (장점 + 보완할 점, 글 유형). 보완할 점은 같은 박스 안에서 구분선 아래 */
+.card { padding: 16px 18px; border-radius: 12px; background: var(--green-faint); }
+.improvement { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.feedback dl { margin: 0; }
+/* 글 유형: "장소 유형: 음식점"처럼 한 줄. 두 항목은 가로로 나란히 */
+.feedback .types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.types > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+.types dt { font-weight: 600; color: var(--ink); }
+.types dt::after { content: ':'; }
+.types dd { margin: 0; color: var(--ink); }

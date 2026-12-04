@@ -11,6 +11,9 @@ export const listSessions = () => request<{ sessions: SessionSummary[] }>('/api/
 
 export const getSession = (id: string) => request<StateResponse>(`/api/sessions/${id}`);
 
+/** 글 지우기. 그 글의 사진도 서버에서 함께 지워진다. */
+export const deleteSession = (id: string) => request<{ ok: boolean }>(`/api/sessions/${id}`, { method: 'DELETE' });
+
 export const createSession = (memoId: string | null, o: Slow = {}) =>
   request<ReplyResponse>('/api/sessions', { method: 'POST', body: { memo_id: memoId }, llm: !!memoId, ...o });
 
