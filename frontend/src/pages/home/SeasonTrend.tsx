@@ -299,6 +299,7 @@ export function SeasonTrend() {
         />
         <span className={box.source}>{t('2024–2026 네이버 블로그 글 기준')}</span>
       </div>
+      <p className={box.boxSub}>{t('계절마다 많이 쓰인 음식 키워드와 연관 단어를 모아 봤어요.')}</p>
 
       <div className={styles.controls}>
         <p className={styles.sub}>

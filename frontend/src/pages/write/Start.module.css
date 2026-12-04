@@ -3,19 +3,19 @@
 .column { gap: 24px; min-height: 100%; justify-content: center; padding-bottom: max(80px, 14vh); }
 .hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-bottom: 8px; }
 .hero h1 { font-size: 46px; line-height: 1.3; }
-.heroSub { margin: 0; font-size: 15px; color: var(--ink-2); }
+.heroSub { margin: 0; font-size: 16.5px; color: var(--ink); }
 @media (max-width: 760px) { .hero h1 { font-size: 32px; } }
 @media (max-width: 760px) { .column { justify-content: flex-start; padding-bottom: 96px; } }
 
 /* 이어서 쓸래요: 연한 초록 바 한 줄 */
 .resume {
   display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 22px 12px 12px; border-radius: 16px;
-  background: var(--green-faint); font-size: 14.5px; color: var(--ink); transition: background 0.15s;
+  background: var(--green-faint); font-size: 15.5px; color: var(--ink); transition: background 0.15s;
 }
 .resume:hover { background: #ebf2e8; }
 .resume b { flex-shrink: 0; font-weight: 700; }
 .resumeIcon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: var(--bg); display: flex; align-items: center; justify-content: center; }
-.resumeTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; color: var(--muted); }
+.resumeTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; color: var(--ink); }
 .resume > svg { flex-shrink: 0; transition: transform 0.15s; }
 .resume:hover > svg { transform: translateX(3px); }
 
@@ -38,7 +38,7 @@
 .card:hover .cardTop > svg { transform: translateX(3px); }
 .cardBottom { display: flex; flex-direction: column; gap: 10px; }
 .cardBottom b { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
-.cardText { font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.cardText { font-size: 15.5px; line-height: 1.6; color: var(--ink); }
 
 @media (max-width: 900px) {
   .cards { grid-template-columns: 1fr; }

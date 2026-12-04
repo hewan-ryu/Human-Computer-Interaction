@@ -104,12 +104,13 @@ function Types() {
   const { where, what } = data.types;
   return (
     <article className={styles.box} data-reveal="">
-      <div className={styles.boxHead}>
+      <div className={styles.infoHead}>
         <h3 className={styles.boxTitle}>{t('유형 분석')}</h3>
       </div>
+      <p className={styles.boxSub}>{t('다른 블로거들의 음식 글을 장소와 음식 종류로 나눠 봤어요.')}</p>
       <div className={styles.typeGrid}>
-        <DonutCard title={t('어디서 먹었나')} rows={where} />
-        <DonutCard title={t('무엇을 먹었나')} rows={what} />
+        <DonutCard title={t('장소 유형')} rows={where} />
+        <DonutCard title={t('음식 유형')} rows={what} />
       </div>
     </article>
   );
@@ -350,6 +351,7 @@ function KeywordTrend({ name, names, onPick }: { name: string; names: string[]; 
         />
         <span className={styles.source}>{t('네이버 블로그 음식 글 · 데이터랩 통합검색 기준')}</span>
       </div>
+      <p className={styles.boxSub}>{t('음식 키워드가 블로그와 검색에서 언제 뜨거웠는지 달별로 봤어요.')}</p>
 
       {/* 세그먼트 탭 (메모 화면과 같은 모양). 좌우 화살표로 옮겨 고른다 */}
       <div role="tablist" aria-label={t('키워드 선택')} className={styles.seg} onKeyDown={moveTab}>
@@ -512,6 +514,7 @@ function Lifecycle() {
         />
         <span className={styles.source}>{t('네이버 데이터랩 쇼핑인사이트 기준')}</span>
       </div>
+      <p className={styles.boxSub}>{t('음식 유행이 얼마나 오래 이어지는지 봤어요.')}</p>
 
       <div className={styles.tlStats}>
         <div>
