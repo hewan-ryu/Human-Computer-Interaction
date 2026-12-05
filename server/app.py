@@ -35,6 +35,8 @@
     POST /api/sessions/{id}/photo-questions/{photo_id}  {answer | skip}  답 → 문단 + 사진 넣기
     POST /api/sessions/{id}/cover                             대표 사진 추천 (글에 들어간 사진 중 한 장 + 이유)
     PUT  /api/sessions/{id}/cover        {photo_id}           대표 사진 직접 고르기
+    GET  /api/tone-options                                    말투 메뉴: 기본 문체 3개 + 지금 쓰는 기본 문체 id
+    PUT  /api/sessions/{id}/tone         {tone: ""|기본 문체 id}  완성 글 말투만 기본 문체처럼 바꿔 보기 (원문 · 문단 · 사진 그대로)
          사진을 올리면 백그라운드로 정리: 비슷한 사진 묶기(후보 컷), 흐림·어두움, 사진 설명(ANTHROPIC_API_KEY면 Claude, 없으면 VibeHub 게이트웨이)
 """
 
@@ -57,7 +59,7 @@ from pydantic import BaseModel
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 from . import claude, photo_caption, photo_placement, photo_service  # noqa: E402
-from . import cover_photo, photo_links  # noqa: E402
+from . import cover_photo, photo_links, tone  # noqa: E402
 from . import photo_questions as photo_question_lib  # noqa: E402
 from . import photos as photo_files  # noqa: E402
 from . import storage  # noqa: E402
@@ -65,7 +67,7 @@ from .draft_writer import (apply_edit_output, apply_user_edit, edit_by_request, 
                            style_section, write_draft)
 from .metrics import compute_metrics, keep_progress, length_target  # noqa: E402
 from .question_loop import QuestionLoop, wants_to_stop  # noqa: E402
-from .state import Article, Block, CoverPick, SessionState  # noqa: E402
+from .state import Article, Block, CoverPick, SessionState, ToneVariant  # noqa: E402
 from .style_profile import fetch_latest_posts  # noqa: E402
 
 DEMO_MODE = os.getenv("DEMO_MODE") == "1"
@@ -673,6 +675,40 @@ def choose_cover(session_id: str, req: CoverRequest, user: dict = Depends(curren
                                  alternatives=alts[:cover_photo.MAX_ALTERNATIVES], chosen_by="user",
                                  recommended_id=rec_id, recommended_reason=rec_reason,
                                  text_hash=latest.article.text_hash(), placed=latest.article.placed_image_ids())
+        _save(user, latest)
+    return {"state": latest.public_view()}
+
+
+@app.get("/api/tone-options")
+def tone_options(user: dict = Depends(current_user)):
+    """[말투 ▾] 메뉴: 기본 문체 3개 + 지금 쓰는 문체가 그중 하나면 그 id (current). 자기 블로그 문체면 None."""
+    current = tone.current_default(storage.latest_profile(user["id"], ready_only=True))
+    return {"current": current, "options": [{"id": p["id"], "name": p["name"]} for p in tone.presets().values()]}
+
+
+class ToneRequest(BaseModel):
+    tone: str = ""                           # "": 원래 말투, 아니면 기본 문체 id
+
+
+@app.put("/api/sessions/{session_id}/tone")
+def change_tone(session_id: str, req: ToneRequest, user: dict = Depends(current_user)):
+    """완성 글의 말투만 바꿔 보기. 원문 · 평가 · 제목 · 사진은 그대로 두고 바뀐 본문을 따로 저장한다.
+    같은 본문에서 이미 바꿔 본 말투는 LLM을 다시 부르지 않는다."""
+    if req.tone and req.tone not in tone.presets():
+        raise HTTPException(422, "고를 수 없는 말투예요.")
+    snapshot = _load(user, session_id)
+    if req.tone and not snapshot.tone_result(req.tone):
+        if not snapshot.article.plain_text().strip() or snapshot.needs_final():
+            raise HTTPException(409, "글을 완성한 뒤에 말투를 바꿀 수 있어요.")
+        texts = _llm_errors(lambda: tone.rewrite(snapshot.article, req.tone, complete_json))
+        base = snapshot.body_hash()
+    with session_lock(session_id):
+        latest = _load(user, session_id)
+        if req.tone and not latest.tone_result(req.tone):
+            if latest.body_hash() != base:
+                raise HTTPException(409, "말투를 바꾸는 동안 글이 바뀌었어요. 다시 시도해 주세요.")
+            latest.tone_results[req.tone] = ToneVariant(base_hash=base, texts=texts)
+        latest.tone = req.tone
         _save(user, latest)
     return {"state": latest.public_view()}
 

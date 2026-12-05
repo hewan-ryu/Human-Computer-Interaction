@@ -14,6 +14,8 @@ export type Handlers = {
   busy: boolean;
   /** 시작 방법별 첫 메시지 아래 내용 (힌트 단어, 메모 목록, 떠올리기 질문) */
   renderStarter?: (s: Starter) => ReactNode;
+  /** 시작 방법별 첫 메시지 옆 작은 버튼 (떠올리기 질문 새로고침) */
+  renderStarterAction?: (s: Starter) => ReactNode;
 };
 
 export function ChatItem({ item, h }: { item: ViewItem; h: Handlers }) {
@@ -61,7 +63,14 @@ function QuestionCard({ item, h }: { item: Extract<ViewItem, { kind: 'question' 
       <span className={styles.botName}>Bloex</span>
       {/* 마지막 질문만 세이지 테두리 + [질문 이유][건너뛰기] */}
       <div className={item.last ? styles.cardLast : styles.bubble}>
-        <p className={styles.cardText}>{item.text}</p>
+        {item.starter && item.last && h.renderStarterAction?.(item.starter) ? (
+          <div className={styles.cardTextRow}>
+            <p className={styles.cardText}>{item.text}</p>
+            {h.renderStarterAction(item.starter)}
+          </div>
+        ) : (
+          <p className={styles.cardText}>{item.text}</p>
+        )}
         {item.sub && <p className={styles.cardSub}>{item.sub}</p>}
         {item.starter && item.last && h.renderStarter?.(item.starter)}
         {showReason && open && <p className={styles.reason}>{item.reason}</p>}

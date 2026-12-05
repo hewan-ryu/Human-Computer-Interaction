@@ -25,12 +25,22 @@ const SPLITTER = 12;
 /** 대화창 너비: 최소 440px, 최대는 화면에서 글 칸 최소 너비를 뺀 만큼 */
 const clampTo = (main: number) => (w: number) => Math.min(Math.max(CHAT_MIN, main - ARTICLE_MIN - SPLITTER), Math.max(CHAT_MIN, Math.round(w)));
 
-/** 1-3 떠올리기 질문 (DESIGN.md 5-4). 1-1 첫 질문 아래 힌트 단어(어디서 · 누구랑 …)는 뺐다. */
+/** 1-3 떠올리기 질문 (DESIGN.md 5-4). 3개씩 보여 주고 [다른 질문]을 누르면 다음 3개로 넘어간다 (12개를 다 돌면 처음부터). */
 const IDLE_PROMPTS: { q: string; follow: string }[] = [
   { q: '최근에 줄 서서 먹은 곳이 있나요?', follow: '좋아요! 줄 서서 먹은 그곳 이야기를 들려주세요. 어디였는지, 뭘 먹었는지부터 편하게요.' },
   { q: '누군가에게 추천하고 싶은 가게가 있나요?', follow: '좋아요! 추천하고 싶은 그 가게는 어디예요? 무엇을 추천하고 싶은지도 같이 들려주세요.' },
   { q: '이번 주에 사진 찍어 둔 음식이 있나요?', follow: '좋아요! 사진 속 음식은 무엇이었고, 어디서 먹었는지 들려주세요.' },
+  { q: '비 오는 날이나 추운 날 생각나서 먹은 음식이 있나요?', follow: '좋아요! 그날 무엇이 생각났고, 어디서 먹었는지 들려주세요.' },
+  { q: '야식으로 먹은 것 중 괜찮았던 게 있나요?', follow: '좋아요! 어떤 야식이었는지, 어디서 먹거나 시켰는지 들려주세요.' },
+  { q: '데이트나 기념일에 간 곳이 있나요?', follow: '좋아요! 어디였는지, 어떤 날이라 그곳을 골랐는지 들려주세요.' },
+  { q: '기대 없이 갔는데 맛있었던 곳이 있나요?', follow: '좋아요! 어디였는지, 뭘 먹었는데 맛있었는지 들려주세요.' },
+  { q: '편의점이나 마트에서 산 것 중 맛있었던 게 있나요?', follow: '좋아요! 어디서 산 무엇이었는지, 어떤 점이 맛있었는지 들려주세요.' },
+  { q: '요즘 유행하는 음식 먹어 본 게 있나요?', follow: '좋아요! 어떤 음식이었고, 어디서 먹어 봤는지 들려주세요.' },
+  { q: '요즘 빠져 있는 카페나 디저트가 있나요?', follow: '좋아요! 어느 카페였는지, 어떤 메뉴에 빠졌는지 들려주세요.' },
+  { q: '배달시킨 것 중에 또 시키고 싶은 메뉴가 있나요?', follow: '좋아요! 어느 가게의 무슨 메뉴였는지 들려주세요.' },
+  { q: '친구랑 같이 가서 즐거웠던 곳이 있나요?', follow: '좋아요! 어디였는지, 친구랑 뭘 먹었는지 들려주세요.' },
 ];
+const IDLE_PAGE = 3;
 /** 첫 답 전 입력칸 안내. 'free'는 예시 글 없이 기본 안내를 쓴다. */
 const START_PLACEHOLDER: Partial<Record<Starter, string>> = {
   memo: '메모를 고르거나, 덧붙일 얘기를 적어 주세요',
@@ -51,6 +61,7 @@ export function WritePage() {
   // ---- 1-2 메모에서 고를래요: 메모 목록, 홈·경험 메모에서 고른 메모는 입력칸에 미리 넣는다
   const [memos, setMemos] = useState<Memo[]>([]);
   const [pickedMemo, setPickedMemo] = useState<string | null>(null);
+  const [idlePage, setIdlePage] = useState(0);   // 떠올리기 질문 몇째 묶음
   const prefilled = useRef(false);
   useEffect(() => {
     if (meta?.mode !== 'memo') return;
@@ -198,7 +209,7 @@ export function WritePage() {
     return (
       <div>
         <div className={styles.idleList}>
-          {IDLE_PROMPTS.map((p) => (
+          {IDLE_PROMPTS.slice(idlePage * IDLE_PAGE, idlePage * IDLE_PAGE + IDLE_PAGE).map((p) => (
             <button key={p.q} type="button" className={styles.idleBtn} onClick={() => ws.localReply(p.q, p.follow)}>
               {t(p.q)}
               <span aria-hidden="true">→</span>
@@ -214,6 +225,15 @@ export function WritePage() {
       </div>
     );
   };
+
+  /** '아직 못 정했어요' 첫 메시지 옆 새로고침: 다음 질문 3개 */
+  const renderStarterAction = (s: Starter) =>
+    s === 'idle' ? (
+      <button type="button" className={styles.idleRefresh} aria-label={t('다른 질문 보기')} title={t('다른 질문 보기')}
+        onClick={() => setIdlePage((n) => (n + 1) % Math.ceil(IDLE_PROMPTS.length / IDLE_PAGE))}>
+        <Icon name="sync" size={17} />
+      </button>
+    ) : null;
 
   const onDone = () => {
     leavingOk.current = true;
@@ -288,6 +308,7 @@ export function WritePage() {
         width={chatWidth || CHAT_MIN}
         onSend={onSend}
         renderStarter={renderStarter}
+        renderStarterAction={renderStarterAction}
         startPlaceholder={!talked && meta && START_PLACEHOLDER[meta.mode] ? t(START_PLACEHOLDER[meta.mode]!) : undefined}
       />
 

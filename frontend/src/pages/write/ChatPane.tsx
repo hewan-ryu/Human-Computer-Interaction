@@ -13,10 +13,11 @@ type Props = {
   width: number;
   onSend: () => void;
   renderStarter?: Handlers['renderStarter'];
+  renderStarterAction?: Handlers['renderStarterAction'];
   startPlaceholder?: string;
 };
 
-export function ChatPane({ ws, width, onSend, renderStarter, startPlaceholder }: Props) {
+export function ChatPane({ ws, width, onSend, renderStarter, renderStarterAction, startPlaceholder }: Props) {
   const state = ws.state!;
   const paused = state.finished;
   const logRef = useRef<HTMLDivElement>(null);
@@ -56,7 +57,7 @@ export function ChatPane({ ws, width, onSend, renderStarter, startPlaceholder }:
 
       <div role="log" ref={logRef} className={styles.log}>
         {ws.timeline.map((item) => (
-          <ChatItem key={item.key} item={item} h={{ onSkip: () => void ws.skip(), onUndo: ws.undo, busy: ws.busy, renderStarter }} />
+          <ChatItem key={item.key} item={item} h={{ onSkip: () => void ws.skip(), onUndo: ws.undo, busy: ws.busy, renderStarter, renderStarterAction }} />
         ))}
         {paused && (state.photo_questions ?? []).some((q) => q.status === 'open') && (
           <div className={styles.photoQList}>

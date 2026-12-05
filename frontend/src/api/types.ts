@@ -121,6 +121,8 @@ export type SessionState = {
   photo_questions?: PhotoQuestion[];
   /** 대표 사진 추천 (POST cover 전에는 null, 예전 응답에는 없음) */
   cover?: CoverPick | null;
+  /** 완성 화면에서 고른 말투로 바꾼 본문 (문단 id → 글). 원래 말투면 null, 예전 응답에는 없음 */
+  tone?: { selected: string; texts: Record<string, string> } | null;
 };
 
 /** 대표 사진 (server/cover_photo.py). chosen_by="user"면 사용자가 직접 고른 사진 (reason이 빌 수 있음) */
