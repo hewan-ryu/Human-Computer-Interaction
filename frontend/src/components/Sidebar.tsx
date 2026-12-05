@@ -12,6 +12,7 @@ import { t, useLang } from '../i18n';
 import { useAuth } from '../lib/auth';
 import { doneIds, savedMarks } from '../lib/postMeta';
 import { readJSON, writeJSON } from '../lib/storage';
+import { BloexMark, BloexWordmark } from './BloexLogo';
 import { Icon } from './Icon';
 import styles from './Sidebar.module.css';
 
@@ -89,11 +90,13 @@ export function Sidebar() {
       <div className={styles.top}>
         {open && (
           <Link to="/" className={styles.logo}>
-            Bloex
+            <BloexWordmark />
           </Link>
         )}
-        <button type="button" className={styles.toggle} onClick={toggle} aria-expanded={open} aria-label={open ? t('메뉴 접기') : t('메뉴 펼치기')}>
-          <Icon name="panel" size={20} strokeWidth={1.8} />
+        {/* 접힌 상태: 버튼 자리에 마크만. 올리거나 포커스하면 펼치기 아이콘으로 바뀐다 */}
+        <button type="button" className={open ? styles.toggle : styles.toggleMark} onClick={toggle} aria-expanded={open} aria-label={open ? t('메뉴 접기') : t('메뉴 펼치기')}>
+          {!open && <BloexMark className={styles.markIcon} />}
+          <Icon name="panel" size={20} strokeWidth={1.8} className={open ? undefined : styles.panelIcon} />
         </button>
       </div>
 

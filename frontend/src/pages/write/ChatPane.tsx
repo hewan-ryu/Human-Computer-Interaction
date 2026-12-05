@@ -1,5 +1,6 @@
 /** 오른쪽 칸: Bloex 대화창 (DESIGN.md 5-5 "오른쪽: 대화창", 시안 design/Write.dc.html) */
 import { useEffect, useRef } from 'react';
+import { BloexMark } from '../../components/BloexLogo';
 import { Feature } from '../../components/Feature';
 import { ChatItem, type Handlers } from './ChatItems';
 import { Composer } from './Composer';
@@ -33,7 +34,7 @@ export function ChatPane({ ws, width, onSend, renderStarter, renderStarterAction
       <div className={styles.chatHead}>
         <div className={styles.chatHeadLeft}>
           <span aria-hidden="true" className={styles.avatar}>
-            B
+            <BloexMark className={styles.avatarMark} />
           </span>
           <span className={styles.chatName}>
             <strong>Bloex</strong>

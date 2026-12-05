@@ -1,0 +1,10 @@
+/* 워드마크: Space Grotesk 700. 마크 크기 · 위치는 em이라 font-size만 바꾸면 된다 */
+.wordmark {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.03em;
+  color: #161816; white-space: nowrap; line-height: 1;
+}
+.mark {
+  display: inline-block; width: 0.667em; height: 0.975em;
+  vertical-align: -0.205em;   /* B 본체 아래 = 기준선, 펜촉만 아래로 */
+  margin-right: -0.035em;     /* B와 l 사이를 다른 글자 사이와 같게 */
+}

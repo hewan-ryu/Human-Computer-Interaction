@@ -107,12 +107,18 @@
   border-bottom: 1px solid var(--line); background: var(--bg);
 }
 .chatHeadLeft { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.avatar {
-  width: 34px; height: 34px; border-radius: 12px; background: var(--sage-2); color: var(--bg);
-  display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 700;
+.avatar {   /* 앱 아이콘: 홈 세이지 번짐 + 검정 B 마크 */
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 78% 22%, color-mix(in srgb, var(--sage) 85%, transparent), transparent 75%),
+    radial-gradient(ellipse 90% 80% at 15% 90%, color-mix(in srgb, var(--green-soft) 90%, transparent), transparent 75%),
+    #f3f6ef;
+  box-shadow: inset 0 0 0 1px rgba(22, 24, 22, 0.06);
+  display: flex; align-items: center; justify-content: center;
 }
+.avatarMark { width: 16.5px; height: 24px; }
 .chatName { display: flex; flex-direction: column; }
-.chatName strong { font-size: 16px; font-weight: 700; }
+.chatName strong { font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }   /* 봇 이름은 로고 글꼴 */
 .statusPaused { font-size: 14.5px; color: var(--muted); }
 .pill {
   border: 1px solid #e5e8eb; padding: 8px 14px; border-radius: 999px; background: var(--bg); font-size: 14.5px; font-weight: 600; color: var(--ink-2);
@@ -133,7 +139,8 @@
 /* Bloex 말풍선 */
 .bot { align-self: flex-start; max-width: 86%; display: flex; flex-direction: column; }
 .botLast { composes: bot; max-width: 92%; }
-.botName { font-size: 14.5px; font-weight: 600; color: var(--green-ink); margin-bottom: 6px; }
+.botName { display: block; line-height: 0; margin-bottom: 8px; }   /* 메시지 위 보내는 이: 펜촉 B 마크 (접힌 사이드바와 같은 그림) */
+.botMark { width: 15.4px; height: 22.5px; }   /* 마크 비율 52:76 */
 .lead { margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
 .bubble {
   margin: 0; padding: 14px 16px; border-radius: 4px 18px 18px 18px; background: var(--bg); font-size: 15px; line-height: 1.6;

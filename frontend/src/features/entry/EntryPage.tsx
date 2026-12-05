@@ -4,6 +4,7 @@
  * 모양은 DESIGN.md 5-1: 사이드바 없이, 홈 첫 화면과 같은 세이지 번짐, 알약 입력칸. 로고는 늘 같은 자리.
  */
 import { t, useLang } from '../../i18n';
+import { BloexWordmark } from '../../components/BloexLogo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
 import { Navigate } from 'react-router-dom';
@@ -159,7 +160,7 @@ export function EntryPage() {
     <Backdrop />
     <LangSwitch />
     <div className={choosing ? styles.cardWide : styles.card}>
-      <p className={styles.logo}>Bloex</p>
+      <p className={styles.logo}><BloexWordmark /></p>
       <h1 className={styles.sub}>{t('내 경험을, 내 말투로')}</h1>
       {/* 기본 문체 고르기 화면에서는 블로그 분석 안내를 숨긴다 (분석은 로딩 중에 안내함) */}
       {!choosing && <p className={styles.lead}>{t('네이버 블로그의 공개 글로 문체를 준비해요.')}</p>}
