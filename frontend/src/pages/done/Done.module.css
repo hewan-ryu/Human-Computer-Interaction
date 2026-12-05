@@ -6,8 +6,29 @@
 .left { flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; padding: 48px 56px; }
 .column { max-width: 680px; margin: 0 auto; }
 .title { margin: 0 0 10px; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.35; word-break: keep-all; }
-.byline { padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
-.blocks { display: flex; flex-direction: column; gap: 18px; }
+.byline { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
+.blocks { display: flex; flex-direction: column; gap: 18px; transition: opacity 0.2s; }
+.blocksBusy { opacity: 0.45; }
+
+/* [말투 ▾]: 블로그 주소 줄 오른쪽 작은 버튼 + 펼침 메뉴 (부가 기능이라 조용하게) */
+.toneWrap { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+.toneBtn {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 14px; border: 1px solid var(--line-input);
+  border-radius: 999px; background: var(--bg); font-size: 14.5px; font-weight: 600; color: var(--ink); transition: background 0.15s;
+}
+.toneBtn:hover:not(:disabled) { background: var(--hover); }
+.toneMenu {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 10; min-width: 160px; padding: 6px;
+  display: flex; flex-direction: column; border-radius: 12px; background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(40, 44, 30, 0.12);
+}
+.toneItem {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: none;
+  padding: 9px 12px; border-radius: 8px; text-align: left; font-size: 14.5px; font-weight: 600; color: var(--ink); white-space: nowrap;
+}
+.toneItem:hover, .toneItem:focus-visible { background: var(--hover); outline: none; }
+.toneBtn:disabled { cursor: progress; }
+.toneError { font-size: 14.5px; color: var(--danger); }
 .blocks p { margin: 0; font-size: 17px; line-height: 1.85; white-space: pre-wrap; word-break: keep-all; }
 .figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .figure img { max-width: 100%; border-radius: 14px; }

@@ -96,6 +96,12 @@ class CoverPick(BaseModel):
     placed: List[str] = Field(default_factory=list)  # 추천할 때 글에 있던 사진 id (바뀌면 다시 추천)
 
 
+class ToneVariant(BaseModel):
+    """완성 글을 기본 문체의 말투로 바꾼 본문 (server/tone.py). 원문(article)은 그대로 두고 따로 저장한다."""
+    base_hash: str                           # 바꿀 때의 본문 (본문이 바뀌면 이 결과는 버린다)
+    texts: Dict[str, str] = Field(default_factory=dict)   # 문단 id → 바뀐 문단
+
+
 class Metrics(BaseModel):
     coverage: Optional[int] = None           # 들어가야 할 내용 % (기준 항목이 없으면 None)
     distinctiveness: int = 0                 # 차별성 있는 내용 %
@@ -150,6 +156,8 @@ class SessionState(BaseModel):
     photo_questions: List[PhotoQuestion] = Field(default_factory=list)  # 남은 사진 질문 (한 번 만들면 다시 안 만듦)
     cover: Optional[CoverPick] = None        # 대표 사진 추천 (글 완성 뒤)
     photo_links: List[PhotoLink] = Field(default_factory=list)  # 답변마다 찾은 관련 사진 (배치 힌트, 내부 전용)
+    tone: str = ""                           # 완성 화면에서 고른 말투 (기본 문체 id, "": 원래 말투)
+    tone_results: Dict[str, ToneVariant] = Field(default_factory=dict)   # 말투별로 바꾼 본문 (다시 고르면 바로)
 
     # ---- 글 / 지표
     article: Article = Field(default_factory=Article)
@@ -203,4 +211,20 @@ class SessionState(BaseModel):
             "suggest_topic": self.suggest_topic(),
             "photo_questions": [q.model_dump() for q in self.photo_questions],
             "cover": self.cover.model_dump(include={"photo_id", "reason", "alternatives", "chosen_by", "recommended_id"}) if self.cover else None,
+            "tone": self.tone_view(),
         }
+
+    def body_hash(self) -> str:
+        """본문 문단(id와 글)만 본 값. 제목만 바꿔도 말투 결과는 그대로 쓴다."""
+        import hashlib
+        return hashlib.sha1(repr([[b.id, b.text] for b in self.article.text_blocks()]).encode()).hexdigest()[:12]
+
+    def tone_result(self, tone: str) -> Optional[ToneVariant]:
+        """지금 본문에 맞는 말투 결과 (본문이 바뀌었으면 None)."""
+        v = self.tone_results.get(tone)
+        return v if v and v.base_hash == self.body_hash() else None
+
+    def tone_view(self) -> Optional[dict]:
+        """고른 말투가 지금 본문에 맞을 때만 {"selected", "texts"}. 아니면 None (원래 말투)."""
+        v = self.tone_result(self.tone) if self.tone else None
+        return {"selected": self.tone, "texts": v.texts} if v else None

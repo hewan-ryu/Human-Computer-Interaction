@@ -16,6 +16,7 @@ import { blogIdOf } from '../../lib/blog';
 import { ExportPanel, ExtensionTools } from '../../components/export/ExportPanel';
 import { markDraft } from '../../lib/postMeta';
 import { CoverPicker } from './CoverPicker';
+import { ToneMenu } from './ToneMenu';
 import ui from '../../components/ui.module.css';
 import styles from './Done.module.css';
 import { t } from '../../i18n';
@@ -37,6 +38,7 @@ export function DonePage() {
   const [edit, setEdit] = useState<{ title: string; texts: Record<string, string>; gone: string[] } | null>(null);
   const paraRefs = useRef(new Map<string, HTMLTextAreaElement>());
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [toneBusy, setToneBusy] = useState(false);
   useEffect(() => { setAnalysisDone(false); setEdit(null); setSaveError(null); }, [id]);
 
   useEffect(() => {
@@ -81,7 +83,8 @@ export function DonePage() {
   const startEdit = () => {
     if (!state) return;
     const texts: Record<string, string> = {};
-    for (const b of state.article.blocks) if (!isImageBlock(b)) texts[b.id] = b.text;
+    // 말투를 바꿔 둔 글이면 바뀐 문장으로 고친다 (저장하면 그 문장이 글이 된다)
+    for (const b of state.article.blocks) if (!isImageBlock(b)) texts[b.id] = state.tone?.texts[b.id] ?? b.text;
     setSaveError(null);
     setEdit({ title: state.article.title, texts, gone: [] });
   };
@@ -189,6 +192,9 @@ export function DonePage() {
     );
 
   const a = state.article;
+  /** 보여 주고 내보낼 글: 말투를 바꿨으면 바뀐 문단으로. 평가 · 제목 · 대표 사진은 원문(a) 기준 그대로 */
+  const shown = state.tone ? { ...a, blocks: a.blocks.map((b) => (isImageBlock(b) ? b : { ...b, text: state.tone!.texts[b.id] ?? b.text })) } : a;
+  const canTone = !edit && !working && !state.needs_final && a.blocks.some((b) => !isImageBlock(b) && b.text.trim());
 
   return (
     <main className={styles.main}>
@@ -206,11 +212,12 @@ export function DonePage() {
             <h1 className={styles.title}>{a.title || t('제목 없는 글')}</h1>
           )}
           <div className={styles.byline}>
-            {guest ? t('게스트') : user ? `blog.naver.com/${blogIdOf(user.blog_url)}` : ''} · {t('완성')}
+            <span>{guest ? t('게스트') : user ? `blog.naver.com/${blogIdOf(user.blog_url)}` : ''} · {t('완성')}</span>
+            {canTone && <ToneMenu sessionId={id} state={state} onState={setState} onBusy={setToneBusy} />}
           </div>
           {/* 수정 중: 실시간 글쓰기처럼 칸이 보이지 않는 문단. 글 어디를 눌러도 가장 가까운 문단에 커서가 간다 */}
-          <div className={styles.blocks}>
-            {a.blocks.map(block => isImageBlock(block)
+          <div className={toneBusy ? `${styles.blocks} ${styles.blocksBusy}` : styles.blocks} aria-busy={toneBusy}>
+            {shown.blocks.map(block => isImageBlock(block)
               ? isOn('photoUpload') && (block.image_ids ?? []).map(pid => <UploadedPhoto key={`${block.id}-${pid}`} id={pid} />)
               : edit ? !edit.gone.includes(block.id) && <AutoTextarea key={block.id} className={styles.editPara}
                   inputRef={el => (el ? paraRefs.current.set(block.id, el) : paraRefs.current.delete(block.id))}
@@ -251,7 +258,7 @@ export function DonePage() {
           <CoverPicker sessionId={id} state={state} onState={setState} disabled={!!working || state.needs_final || !!edit} />
         )}
 
-        <ExportPanel key={id} article={a} disabled={!!working || !!state.needs_final || !!edit} />
+        <ExportPanel key={id} article={shown} disabled={!!working || !!state.needs_final || !!edit || toneBusy} />
 
         {edit ? (
           <div className={styles.actions}>
@@ -269,10 +276,10 @@ export function DonePage() {
         ) : (
         <div className={styles.actions}>
           <div className={styles.threeBtns}>
-            <button type="button" className={ui.btnSoft} onClick={writeMore} disabled={!!working}>
+            <button type="button" className={ui.btnSoft} onClick={writeMore} disabled={!!working || toneBusy}>
               {t('더 쓰러 가기')}
             </button>
-            <button type="button" className={ui.btnSoft} onClick={startEdit} disabled={!!working || state.needs_final || a.blocks.length === 0}>
+            <button type="button" className={ui.btnSoft} onClick={startEdit} disabled={!!working || toneBusy || state.needs_final || a.blocks.length === 0}>
               {t('수정하러 가기')}
             </button>
             <Link to="/" className={ui.btnSoft}>

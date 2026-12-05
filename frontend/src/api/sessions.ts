@@ -41,5 +41,12 @@ export const putArticle = (id: string, article: ArticleBody) =>
 
 export type ArticleClassification = { where: string; what: string[] };
 export type FinalAnalysisResult = { status: 'not_analyzed' | 'running' | 'ready' | 'unavailable'; differentiation_strength: string | null; experiential_strength: string | null; improvement: string | null; classification?: ArticleClassification | null };
+/** 완성 글 말투 바꾸기 ('': 원래 말투, 아니면 기본 문체 id). 원문 · 문단 · 사진은 그대로, 바뀐 본문은 state.tone.texts로 온다 */
+export const setTone = (id: string, tone: string) =>
+  request<StateResponse>(`/api/sessions/${id}/tone`, { method: 'PUT', body: { tone }, llm: !!tone });
+
+/** [말투 ▾] 메뉴: 기본 문체 3개 + 지금 쓰는 문체가 그중 하나면 그 id (자기 블로그 문체면 null) */
+export const getToneOptions = () => request<{ current: string | null; options: { id: string; name: string }[] }>('/api/tone-options');
+
 export const startFinalAnalysis = (id: string) => request<FinalAnalysisResult>(`/api/sessions/${id}/analysis`, { method: 'POST' });
 export const getFinalAnalysis = (id: string) => request<FinalAnalysisResult>(`/api/sessions/${id}/analysis`);
