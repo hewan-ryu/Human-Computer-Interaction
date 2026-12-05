@@ -8,11 +8,19 @@
 .navOpen { composes: nav; flex-basis: 240px; width: 240px; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 48px; margin-bottom: 12px; }
-.logo { padding-left: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.04em; }
+/* 펜촉을 뺀 "loex" 글자 높이의 가운데를 접기 버튼 가운데에 맞춘다 (상자 가운데보다 1.2px 아래) */
+.logo { position: relative; top: 0.038em; padding-left: 10px; font-size: 31px; line-height: 1; display: flex; }
 .toggle {
   flex: 0 0 48px; width: 48px; height: 48px; border: 0; border-radius: 14px; background: var(--fill); color: var(--ink-2);
   display: flex; align-items: center; justify-content: center;
 }
+/* 접힌 상태: 마크만 (바탕 없이). 올리거나 포커스하면 마크 대신 펼치기 아이콘 */
+.toggleMark { composes: toggle; background: transparent; }
+.markIcon { width: 0.667em; height: 0.975em; font-size: 30px; }
+.panelIcon { display: none; }
+.toggleMark:hover, .toggleMark:focus-visible { background: var(--fill); }
+.toggleMark:hover .markIcon, .toggleMark:focus-visible .markIcon { display: none; }
+.toggleMark:hover .panelIcon, .toggleMark:focus-visible .panelIcon { display: block; }
 
 .items { display: flex; flex-direction: column; gap: 6px; }
 .item {

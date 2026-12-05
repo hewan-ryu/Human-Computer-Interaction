@@ -1,6 +1,7 @@
 /** 대화 목록의 메시지 종류 (DESIGN.md 5-5): 내 말풍선, Bloex 질문 카드, 진행 표시, 결과 카드, 일반 안내 */
 import { useState, type ReactNode } from 'react';
 import type { Starter, ViewItem } from '../../api/convert';
+import { BloexMark } from '../../components/BloexLogo';
 import { Feature } from '../../components/Feature';
 import { isOn } from '../../features';
 import styles from './Write.module.css';
@@ -32,7 +33,7 @@ export function ChatItem({ item, h }: { item: ViewItem; h: Handlers }) {
     case 'note':
       return (
         <div className={styles.bot}>
-          <span className={styles.botName}>Bloex</span>
+          <span role="img" aria-label="Bloex" className={styles.botName}><BloexMark className={styles.botMark} /></span>
           <p className={styles.bubble}>{item.text}</p>
         </div>
       );
@@ -60,7 +61,7 @@ function QuestionCard({ item, h }: { item: Extract<ViewItem, { kind: 'question' 
   return (
     <div className={item.last ? styles.botLast : styles.bot}>
       {item.lead && <p className={styles.lead}>{item.lead}</p>}
-      <span className={styles.botName}>Bloex</span>
+      <span role="img" aria-label="Bloex" className={styles.botName}><BloexMark className={styles.botMark} /></span>
       {/* 마지막 질문만 세이지 테두리 + [질문 이유][건너뛰기] */}
       <div className={item.last ? styles.cardLast : styles.bubble}>
         {item.starter && item.last && h.renderStarterAction?.(item.starter) ? (
