@@ -93,6 +93,8 @@ export function ChatPane({ ws, width, onSend, renderStarter, renderStarterAction
         busy={ws.busy}
         paused={paused}
         startPlaceholder={startPlaceholder}
+        onPickPhotos={(files) => void ws.uploadPhotos(files)}
+        uploading={ws.uploading}
       />
     </section>
   );

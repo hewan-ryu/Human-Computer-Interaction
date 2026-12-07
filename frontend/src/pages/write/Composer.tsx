@@ -1,4 +1,5 @@
-/** 대화창 입력 영역 (DESIGN.md 5-5 "입력 영역"): (멈췄을 때) 칩 줄 → 입력칸 + [마이크] [보내기]. 사진은 글 쪽 사진 칸에서 올린다. 문단 인용은 없앴다. */
+/** 대화창 입력 영역 (DESIGN.md 5-5 "입력 영역"): (멈췄을 때) 칩 줄 → 입력칸 + [사진] [마이크] [보내기]. 문단 인용은 없앴다. */
+import { useRef } from 'react';
 import { Feature } from '../../components/Feature';
 import { Icon } from '../../components/Icon';
 import { isOn } from '../../features';
@@ -14,9 +15,13 @@ type Props = {
   paused: boolean;
   /** 첫 답을 보내기 전, 시작 방법별 안내 문구 */
   startPlaceholder?: string;
+  /** [카메라] 사진 올리기 */
+  onPickPhotos?: (files: File[]) => void;
+  uploading?: boolean;
 };
 
 export function Composer(p: Props) {
+  const fileInput = useRef<HTMLInputElement>(null);
   const disabled = p.paused && !isOn('pauseRequests');
   const voice = useDictation(p.value, p.onChange);
   const send = () => {
@@ -67,6 +72,29 @@ export function Composer(p: Props) {
             }
           }}
         />
+        <Feature name="photoUpload">
+          <button
+            type="button"
+            className={styles.camera}
+            aria-label={t('사진 올리기')}
+            title={p.uploading ? t('올리는 중…') : t('사진 올리기')}
+            disabled={p.uploading}
+            onClick={() => fileInput.current?.click()}
+          >
+            <Icon name="camera" size={18} strokeWidth={1.8} />
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(e) => {
+              p.onPickPhotos?.(Array.from(e.target.files ?? []));
+              e.target.value = '';
+            }}
+          />
+        </Feature>
         {isOn('voiceInput') && voice.supported ? (
           <button
             type="button"
