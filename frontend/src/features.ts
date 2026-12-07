@@ -28,6 +28,7 @@ export const FEATURES = {
   materialMeter: true,      // 글 재료 (글 길이로 계산)
   myStory: false,           // 나만의 이야기 (문장별 판정이 응답에 없음)
   autosave: true,           // 자동 저장 (서버가 매번 저장)
+  voiceInput: true,         // 마이크로 말해서 답하기 (브라우저 음성 인식, 지원하는 브라우저에서만 버튼이 보임)
 
   // 사진
   photoUpload: true,        // 사진 올리기 · 글 속 사진 블록 (옮기기, 빼기) · 사진 칸

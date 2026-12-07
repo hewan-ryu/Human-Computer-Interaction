@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 /** 아이콘. 경로는 design/ 시안(*.dc.html) SVG 그대로 (사이드바 메뉴, 사진, 보내기, 자물쇠 등). */
 type Name =
   | 'camera' | 'close' | 'arrow' | 'chevron' | 'lock' | 'unlock' | 'pause' | 'play' | 'person'
-  | 'home' | 'memo' | 'write' | 'insight' | 'posts' | 'pin' | 'question' | 'image' | 'sync' | 'save' | 'check' | 'panel' | 'send' | 'more' | 'plus';
+  | 'home' | 'memo' | 'write' | 'insight' | 'posts' | 'pin' | 'question' | 'image' | 'sync' | 'save' | 'check' | 'panel' | 'send' | 'more' | 'plus' | 'mic';
 
 const PATHS: Record<Name, ReactElement> = {
   camera: (
@@ -53,6 +53,12 @@ const PATHS: Record<Name, ReactElement> = {
     </>
   ),
   send: <path d="M12 19V5M5 12l7-7 7 7" />,
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   more: (
     <g fill="currentColor" stroke="none">
