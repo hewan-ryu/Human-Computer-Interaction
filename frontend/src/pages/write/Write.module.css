@@ -209,10 +209,10 @@
 }
 .textarea:focus { outline: none; }
 .textarea:disabled { color: var(--muted); }
-.camera, .send, .mic {
+.send, .mic {
   flex: 0 0 40px; width: 40px; height: 40px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center;
 }
-.camera, .mic { background: var(--fill); color: var(--ink-2); }
+.mic { background: var(--fill); color: var(--ink-2); }
 .micOn { composes: mic; background: var(--danger); color: var(--bg); animation: micPulse 1.4s ease-in-out infinite; }
 @keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(179, 38, 30, 0); } }
 @media (prefers-reduced-motion: reduce) { .micOn { animation: none; } }
