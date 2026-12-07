@@ -1,6 +1,6 @@
 /** 왼쪽 칸: 글 미리보기 + 하단 바 (DESIGN.md 5-5, 시안 design/Write.dc.html) */
 import { useEffect, useRef, useState } from 'react';
-import { materialLevel, PROGRESS_STEPS, progressSteps, sentencePieces } from '../../api/convert';
+import { PROGRESS_STEPS, progressSteps, sentencePieces } from '../../api/convert';
 import { isImageBlock, type BackendArticle, type Photo } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { isOn } from '../../features';
@@ -57,7 +57,6 @@ export function ArticlePane(p: Props) {
   const empty = blocks.length === 0;
   const placedIds = new Set(article.blocks.flatMap((b) => b.image_ids ?? []));
   const selectedText = article.blocks.find((b) => b.id === p.selectedId && !isImageBlock(b));
-  const material = materialLevel(blocks);
   const filled = progressSteps(p.progress);
   // 블로그처럼 쓰기: 문단마다 칸이 있지만 이어진 글처럼 보인다. 엔터 = 줄바꿈, 빈 줄(엔터 두 번) = 문단 나누기(저장할 때), 맨 앞 Backspace = 앞 문단에 붙이기, 위/아래 화살표로 오간다
   const hasBlocks = article.blocks.some((b) => isImageBlock(b) || !!b.id);
@@ -320,8 +319,8 @@ export function ArticlePane(p: Props) {
         <button
           type="button"
           className={styles.doneBtn}
-          disabled={material === 'none' || material === 'low' || p.busy}
-          title={material === 'none' || material === 'low' ? t('글이 조금 더 생기면 누를 수 있어요') : undefined}
+          disabled={filled < 1 || p.busy}
+          title={filled < 1 ? t('글이 조금 더 생기면 누를 수 있어요') : undefined}
           onClick={p.onDone}
         >
           {t('작성 완료')}
