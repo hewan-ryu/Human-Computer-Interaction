@@ -20,7 +20,6 @@ text{fill:#1F1F1F}
 </style>
 </defs>
 
-<rect width="2200" height="680" fill="#e4e4e4"/>
 
 <!-- (a) 사용자 입력 -->
 <text class="pt" x="187" y="36" text-anchor="middle">(a) User Input</text>
@@ -303,12 +302,12 @@ text{fill:#1F1F1F}
 <text class="h" x="1909.6" y="559.5">Export to Naver Blog</text>
 
 <!-- 범례 -->
-<g>
-<use href="#gpt" x="1489.4" y="642" width="24" height="24"/>
-<text class="t" x="1524.6" y="659">gpt-5.6-luna</text>
-<use href="#ds" x="1680.8" y="642" width="24" height="24"/>
-<text class="t" x="1716" y="659">deepseek-v4-flash</text>
-<rect x="1907.4" y="644" width="48.4" height="20" rx="10" fill="#fff" stroke="#2B2B2B" stroke-width="1.3"/><text class="tagc" x="1931.6" y="658" text-anchor="middle">rule</text>
-<text class="t" x="1964.6" y="659">code only, no LLM</text>
+<g style="font-size:20px">
+<use href="#gpt" x="1528" y="641" width="30" height="30"/>
+<text x="1566" y="663" style="font-size:20px">gpt-5.6-luna</text>
+<use href="#ds" x="1711" y="641" width="30" height="30"/>
+<text x="1749" y="663" style="font-size:20px">deepseek-v4-flash</text>
+<rect x="1944" y="643" width="58" height="26" rx="13" fill="#fff" stroke="#2B2B2B" stroke-width="1.5"/><text x="1973" y="661" text-anchor="middle" style="font-size:15px;font-weight:700">rule</text>
+<text x="2010" y="663" style="font-size:20px">code only, no LLM</text>
 </g>
 </svg>
