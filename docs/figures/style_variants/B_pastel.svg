@@ -92,8 +92,8 @@ text{fill:#1F1F1F}
 
 <!-- RAG 꼬리질문 루프 -->
 <rect x="370" y="88" width="960" height="262" rx="16" fill="#fff" stroke="#111" stroke-width="2.4"/>
-<rect x="386" y="70" width="282" height="36" rx="8" fill="#222"/>
-<text class="st" style="fill:#fff" x="400" y="98">RAG-Based Questions</text>
+<rect x="388" y="76" width="304" height="12" fill="#F2F2F2"/><rect x="388" y="88" width="304" height="13" fill="#fff"/>
+<text class="st" style="font-size:26px;font-weight:800;fill:#111" x="400" y="97">RAG-Based Questions</text>
 
 <!-- col1 -->
 <rect x="392" y="116" width="205" height="44" rx="7" fill="#DCDDF2" stroke="#111" stroke-width="2.2"/>
@@ -153,8 +153,8 @@ text{fill:#1F1F1F}
 
 <!-- 사진 자동 배치 -->
 <rect x="370" y="382" width="960" height="222" rx="16" fill="#fff" stroke="#111" stroke-width="2.4"/>
-<rect x="386" y="364" width="340" height="36" rx="8" fill="#222"/>
-<text class="st" style="fill:#fff" x="400" y="392">Automatic Photo Placement</text>
+<rect x="388" y="370" width="374" height="12" fill="#F2F2F2"/><rect x="388" y="382" width="374" height="13" fill="#fff"/>
+<text class="st" style="font-size:26px;font-weight:800;fill:#111" x="400" y="391">Automatic Photo Placement</text>
 
 <!-- s1 업로드 -->
 <rect x="392" y="410" width="168" height="44" rx="7" fill="#F9D9DD" stroke="#111" stroke-width="2.2"/>
