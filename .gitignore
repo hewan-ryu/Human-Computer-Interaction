@@ -32,3 +32,9 @@ server/data/*
 
 # 배포용 임베딩 모델 (python -m rag.export_onnx 로 생성, 배포 브랜치에만 포함)
 rag/onnx/*
+
+# 로컬 영상 파일
+인컴상 영상.mp4
+
+# 그림 시안 (최종본은 docs/pipeline_figure.*)
+docs/figures/
